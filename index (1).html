@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>People Page Prototype</title>
+<meta name="claude:search" content="A grey wireframe prototype of a family history website's memories gallery and People page, for people with no family groups. A person browses memories, opens a memory to edit its tagged people, attaches an unattached person to a tree, and deletes tags or memories. Looks like a clickable low-fidelity UX mockup or usability-test prototype.">
+<style>
+  :root{
+    /* low-fidelity wireframe palette — grayscale only, one muted accent reserved for destructive actions */
+    --ink:#1f1f1f;
+    --ink-soft:#4d4d4d;
+    --ink-faint:#7a7a7a;
+    --line:#8c8c8c;
+    --line-light:#bdbdbd;
+    --line-faint:#dcdcdc;
+    --surface:#fff;
+    --surface-alt:#f3f3f3;
+    --surface-muted:#e7e7e7;
+    --accent:#1f1f1f;        /* primary buttons: solid ink, not a brand color */
+    --danger:#8a3b3b;        /* muted, desaturated — flags destructive actions without "branding" the wireframe */
+    --danger-dark:#6e2f2f;
+    --gray100:var(--ink);
+    --gray70:var(--ink-soft);
+    --gray30:var(--line);
+    --gray10:var(--line-light);
+    --gray05:var(--line-faint);
+    --gray03:var(--surface-muted);
+    --gray02:var(--surface-alt);
+    --gray00:#fff;
+    --nav-border:var(--line);
+    --sidebar-active:#e2e2e2;
+    --blue:var(--ink);
+    --blue-border:var(--ink);
+    --red:var(--danger);
+    --red-dark:var(--danger-dark);
+    --shadow-card:none;
+    --shadow-btn:none;
+    --font-chrome:Arial, Helvetica, sans-serif;
+    --font-person:Arial, Helvetica, sans-serif;
+    color-scheme:light; /* prevent the OS/browser from forcing dark native styling onto unstyled inputs */
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:var(--font-chrome);
+    color:var(--ink); background:#fff; font-size:16px;
+  }
+  a{text-decoration:none;cursor:pointer;}
+  button{font-family:inherit;cursor:pointer;}
+  .wf-ph{ /* generic low-fi image placeholder: diagonal hatch, no color */
+    background-image:repeating-linear-gradient(45deg, #dcdcdc, #dcdcdc 9px, #eee 9px, #eee 18px);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:22px;
+  }
+  .wf-avatar{background:var(--surface-muted) !important;color:var(--ink-soft) !important;border:1px solid var(--line-light);}
+
+  /* top nav — V3 Header Navigation, 62px */
+  .topnav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;height:62px;border-bottom:1px solid var(--nav-border);
+  }
+  .topnav-left{display:flex;align-items:flex-end;gap:20px;}
+  .logo{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink);font-size:16px;letter-spacing:-.01em;}
+  .logo .dot{width:11px;height:11px;background:var(--ink);border-radius:3px;display:inline-block;}
+  .topnav-links{display:flex;gap:4px;align-items:flex-end;}
+  .topnav-links span{font-size:16px;color:var(--gray100);cursor:default;padding:2px 8px;letter-spacing:.035px;}
+  .topnav-right{display:flex;align-items:center;gap:16px;color:var(--gray100);font-size:16px;}
+  .topnav-right .icn{font-size:16px;opacity:.72;}
+  .avatar-chip{width:24px;height:24px;border-radius:50%;background:#dfe3e3;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--gray100);font-family:var(--font-person);font-weight:600;}
+
+  /* V3 Tabs */
+  .tabs-row{display:flex;width:100%;border-bottom:1px solid var(--nav-border);}
+  .tab{flex:0 0 170px;text-align:center;padding:12px 16px;font-size:16px;letter-spacing:.175px;color:var(--gray100);
+       text-transform:none;border-bottom:2px solid transparent;cursor:default;}
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:700;}
+
+  .layout{display:flex;min-height:640px;}
+  .sidebar{width:257px;border-right:1px solid var(--gray05);padding:8px;flex-shrink:0;background:#fff;}
+  .side-item{
+    display:flex;align-items:center;gap:16px;justify-content:space-between;
+    padding:11px 16px 16px;border-radius:4px;font-size:16px;color:var(--gray100);cursor:pointer;letter-spacing:.035px;
+  }
+  .side-item:hover{background:#00000010;}
+  .side-item.active{background:var(--sidebar-active);}
+  .side-item .count{color:var(--gray70);font-size:14px;letter-spacing:.048px;}
+  .side-item .label{display:flex;align-items:center;gap:16px;}
+  .side-item .icn{width:24px;text-align:center;font-size:15px;}
+  .side-section-label{font-family:var(--font-chrome);font-weight:700;font-size:20px;color:#000;margin:16px 0 0 16px;letter-spacing:.03px;}
+  .side-sub{padding:11px 16px 16px 16px;font-size:16px;color:var(--gray100);cursor:pointer;display:flex;align-items:center;gap:16px;justify-content:space-between;letter-spacing:.035px;}
+  .side-sub .label{display:flex;align-items:center;gap:16px;}
+  .side-sub:hover{background:#00000010;border-radius:4px;}
+  .side-sub .count{color:var(--gray70);font-size:14px;}
+  .new-album{color:var(--blue);font-size:16px;text-transform:none;letter-spacing:.15px;padding:9px 16px 9px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+
+  .main{flex:1;padding:0;min-width:0;}
+  .empty-results{padding:48px 0;text-align:center;font-size:18px;color:var(--ink-soft);}
+  .grid-count.sec-gap{margin-top:32px;}
+  .grid-count{font-size:16px;color:var(--ink-faint);margin:0 0 12px;}
+  .page-h1{margin:0 0 0 16px;padding:0;font-size:26px;font-weight:700;color:var(--ink);}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--gray05);position:relative;}
+  .toolbar-left{display:flex;align-items:center;gap:0;height:100%;}
+  .btn{
+    border-radius:4px;font-size:16px;letter-spacing:.175px;text-transform:none;
+    padding:9px 20px;border:1px solid transparent;font-family:var(--font-chrome);
+  }
+  .btn-solid{background:var(--accent);color:#fff;box-shadow:var(--shadow-btn);}
+  .btn-solid:hover{background:#000;}
+  .btn-link{background:none;color:var(--blue);border:none;padding:9px 8px;}
+  .btn-link:hover{text-decoration:underline;}
+  .toolbar-right{display:flex;align-items:center;gap:24px;padding:8px 0;}
+  .tb-action{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--blue);letter-spacing:.175px;text-transform:none;cursor:default;padding:9px 8px;}
+  .ico{flex-shrink:0;display:block;}
+  .actions-menu .item .ico{margin-right:-4px;}
+  .tb-action svg{flex-shrink:0;display:block;}
+  .tb-action.link{cursor:pointer;}
+  .search-box{
+    border:1px solid var(--gray30);border-radius:4px;padding:6px 8px;font-size:16px;
+    width:260px;color:var(--ink);background:#fff;font-family:var(--font-chrome);letter-spacing:.04px;
+  }
+  .selected-bar{display:flex;align-items:center;gap:14px;}
+  .selected-count{font-size:16px;color:var(--gray100);margin-left:16px;font-family:var(--font-person);}
+  .close-x{color:var(--gray100);font-size:18px;cursor:pointer;padding:0 8px;}
+
+  .sort-wrap{position:relative;display:inline-block;}
+  .actions-menu.sort-menu{position:absolute;top:36px;right:0;left:auto;min-width:300px;white-space:nowrap;}
+  .sort-menu .item{cursor:pointer;justify-content:space-between;}
+  .sort-menu .item .chk{width:16px;font-weight:700;}
+  .actions-dd-wrap{position:relative;}
+  .actions-menu{
+    position:absolute;top:40px;left:0;background:#fff;border:1px solid var(--ink);
+    border-radius:4px;box-shadow:3px 3px 0 0 rgba(0,0,0,.1);min-width:200px;padding:6px 0;z-index:40;
+  }
+  .actions-menu .item{
+    display:flex;align-items:center;gap:12px;padding:10px 16px;font-size:16px;color:var(--gray100);font-family:var(--font-person);
+  }
+  .actions-menu .item:hover{background:var(--gray02);}
+  .actions-menu .item.danger{color:var(--red);}
+  .actions-menu hr{border:none;border-top:1px solid var(--gray05);margin:4px 0;}
+
+  /* back link + person header */
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--blue-border);
+    margin:0;padding:9px 4px;cursor:pointer;font-family:var(--font-person);text-transform:none;
+  }
+  .person-header{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    padding:16px 16px 24px 32px;border-bottom:1px solid var(--gray10);
+  }
+  .person-header-left{display:flex;flex-direction:column;gap:14px;}
+  .person-block-row{display:flex;gap:12px;align-items:center;}
+  .person-avatar{
+    width:88px;height:88px;border-radius:50%;flex-shrink:0;border:1px solid var(--line-light);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-weight:600;font-size:26px;font-family:var(--font-person);
+  }
+  .person-meta{font-family:var(--font-person);flex:1;min-width:0;}
+  .person-meta .count{font-size:16px;color:var(--gray70);line-height:1.3;}
+  .person-meta .name{font-size:23px;font-weight:600;line-height:1.2;color:var(--gray100);}
+  .person-meta .sub{font-size:16px;color:var(--gray70);line-height:1.3;}
+  .ic{display:inline-block;width:12px;height:12px;border:1.5px solid currentColor;border-radius:50%;vertical-align:-1px;box-sizing:border-box;}
+  .ic.on{background:currentColor;}
+  #sidebar .ic{border-radius:2px;background:#4d4d4d;border-color:#4d4d4d;}
+  .pill{
+    display:inline-block;padding:3px 8px;border-radius:2px;font-size:14px;font-weight:600;
+    letter-spacing:.02em;font-family:var(--font-chrome);background:var(--surface-muted);color:var(--ink);
+    text-transform:none;
+  }
+  .pill-public{border:1px solid var(--line);}
+  .pill-private{border:1px dashed var(--line);}
+  .pill,.group-pill{display:inline-flex;align-items:center;gap:5px;}
+  .group-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:2px;font-size:13px;font-weight:600;
+    font-style:italic;border:1px solid var(--line-light);color:var(--ink-soft);background:var(--surface-alt);
+    margin-top:3px;
+  }
+  .person-header-right{display:flex;gap:24px;align-items:center;margin-left:100px;}
+  .ph-action{
+    display:flex;align-items:center;gap:6px;font-size:16px;color:var(--ink);font-family:var(--font-person);
+    cursor:pointer;text-transform:none;padding:8px 0;
+  }
+  .ph-action.star-on{font-weight:700;}
+  .ph-action:hover{text-decoration:underline;}
+
+  /* grids */
+  .grid-wrap{padding:24px 32px;background:var(--gray02);}
+  .grid-wrap.flush{background:#fff;}
+  .person-gray{background:var(--gray02);min-height:520px;}
+  .person-gray .toolbar{background:transparent;border-bottom:none;padding:16px 32px 0;}
+  .person-gray .grid-wrap{padding-top:16px;}
+  .grid{display:flex;flex-wrap:wrap;gap:18px 20px;}
+  .card{
+    width:248px;border-radius:4px;overflow:hidden;background:var(--gray00);
+    position:relative;border:1px solid var(--line-light);
+  }
+  .card.selectable{cursor:pointer;}
+  .card.selected{outline:2px solid var(--ink);}
+  .card-photo{
+    height:220px;background-size:cover;background-position:center;position:relative;
+    display:flex;align-items:flex-end;
+  }
+  .card-photo .lock{position:absolute;bottom:8px;right:8px;font-size:15px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.5);}
+  .card-photo .collage-badge{position:absolute;top:8px;left:8px;color:#fff;font-size:14px;}
+  .card-body{padding:8px;}
+  .card-title{font-size:16px;font-weight:700;margin-bottom:2px;color:var(--gray100);letter-spacing:.014px;line-height:1.4;}
+  .card-sub{font-size:14px;color:var(--gray70);line-height:14px;max-height:3.5em;overflow:hidden;letter-spacing:.048px;margin-top:4px;}
+  .check-badge{
+    position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+    background:rgba(255,255,255,.9);border:1.5px solid var(--gray30);display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:transparent;
+  }
+  .card.selected .check-badge{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .story-card .card-photo{background:#fafafa;align-items:flex-start;padding:16px;height:auto;flex:1;}
+  .story-card{display:flex;flex-direction:column;height:334px;}
+  .story-card .story-text{font-size:16px;color:var(--gray100);line-height:1.4;overflow:hidden;font-family:var(--font-chrome);}
+  .story-card .story-title{font-weight:700;font-size:16px;margin-bottom:6px;color:var(--gray100);}
+
+  /* person card (people grid) — V3 Card w/ PersonBlock */
+  .person-card{width:259px;border-radius:4px;padding:12px;text-align:center;position:relative;background:var(--gray00);border:1px solid var(--line-light);display:flex;flex-direction:column;align-items:center;}
+  .person-card .pc-pill-wrap{margin-bottom:10px;}
+  .person-card .fav-star{position:absolute;top:22px;right:19px;color:var(--ink-soft);font-size:18px;cursor:pointer;}
+  .person-card .fav-star.on{color:var(--ink);font-weight:700;}
+  .person-card .pc-avatar{
+    width:136px;height:136px;border-radius:50%;margin:16px auto 8px;border:1px solid var(--line-light);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-weight:600;font-size:34px;font-family:var(--font-person);
+  }
+  .person-card .pc-count{font-size:16px;color:var(--ink-faint);font-family:var(--font-chrome);margin-bottom:2px;}
+  .person-card .pc-name{font-weight:600;font-size:23px;margin-bottom:2px;color:var(--gray100);font-family:var(--font-person);line-height:1.2;}
+  .person-card .pc-sub{font-size:16px;color:var(--gray70);margin-bottom:4px;min-height:18px;font-family:var(--font-person);line-height:1.3;}
+  .pc-view-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--blue-border);color:var(--blue-border);border-radius:4px;
+    font-size:16px;font-family:var(--font-person);padding:8px 16px;margin-top:auto;height:40px;text-transform:none;
+    align-self:stretch;
+  }
+  .pc-view-btn:hover{background:var(--surface-alt);}
+
+  /* modal */
+  .overlay.overlay-top{z-index:110;padding-top:230px;background:rgba(30,30,30,.25);}
+  .modal-confirm{width:420px;}
+  .overlay{position:fixed;inset:0;background:rgba(30,30,30,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:150px;z-index:100;}
+  .modal{background:#fff;border-radius:6px;border:1px solid var(--ink);box-shadow:4px 4px 0 0 rgba(0,0,0,.12);width:520px;max-width:calc(100vw - 32px);padding:24px;font-family:var(--font-person);}
+  .modal.wide{width:500px;}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  .modal-title{font-size:20px;font-weight:600;color:var(--gray100);}
+  .modal-sub{font-size:15px;color:var(--gray70);margin-top:2px;}
+  .modal-x{cursor:pointer;color:var(--gray100);font-size:18px;}
+  .modal-body{font-size:16px;color:var(--gray100);line-height:1.4;margin:16px 0 20px;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;}
+  .btn-cancel{background:none;border:none;color:var(--blue-border);font-weight:600;font-size:16px;letter-spacing:.175px;text-transform:none;padding:9px 12px;font-family:var(--font-chrome);}
+  .btn-danger{background:var(--red);color:#fff;border:none;border-radius:4px;font-size:16px;letter-spacing:.175px;text-transform:none;padding:9px 20px;font-family:var(--font-chrome);}
+  .btn-danger:hover{background:var(--red-dark);}
+  .btn-primary{background:var(--accent);color:#fff;border:none;border-radius:4px;font-size:16px;letter-spacing:.175px;text-transform:none;padding:9px 20px;font-family:var(--font-chrome);}
+  .btn-pressed{opacity:.55;transform:scale(.97);pointer-events:none;transition:opacity .08s ease,transform .08s ease;}
+  .btn-primary:hover{background:#000;}
+  .btn-primary[disabled]{background:var(--line-light);cursor:not-allowed;}
+
+  .search-field{display:flex;align-items:center;gap:8px;border:1px solid var(--gray30);border-radius:4px;padding:6px 8px;margin:14px 0;}
+  .search-field input{border:none;outline:none;flex:1;font-size:16px;font-family:var(--font-chrome);}
+  .modal-link-btn{
+    display:inline-flex;align-items:center;gap:8px;border:1px solid var(--blue-border);color:var(--blue-border);
+    border-radius:4px;font-size:16px;padding:8px 16px;margin:4px 0 14px;height:40px;text-transform:none;
+  }
+  .modal-link-btn:hover{background:var(--surface-alt);}
+  .pid-row{display:flex;gap:8px;}
+  .pid-row input{flex:1;border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:16px;font-family:var(--font-chrome);background:#fff;color:var(--ink);outline:none;}
+  .pid-row input:focus{border-color:var(--ink);box-shadow:0 0 0 2px rgba(31,31,31,.15);}
+  .pid-row button{border:1px solid var(--gray30);border-radius:4px;background:#fff;color:var(--ink);font-size:16px;letter-spacing:.175px;text-transform:none;padding:0 16px;font-family:var(--font-chrome);cursor:pointer;}
+  .pid-row button:hover{border-color:var(--ink);}
+
+  .suggestion-label{font-size:16px;font-weight:700;color:var(--gray100);margin:10px 0 8px;font-family:var(--font-chrome);}
+  .suggestion-row{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--gray05);border-radius:8px;
+    padding:10px 12px;margin-bottom:8px;cursor:pointer;
+  }
+  .suggestion-row:hover{border-color:var(--blue);}
+  .suggestion-row.picked{border-color:var(--ink);background:var(--surface-alt);}
+  .sugg-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;border:1px solid var(--line-light);background:#e4e4e4 !important;}
+  .sugg-name{font-weight:600;font-size:16px;color:var(--gray100);}
+  .sugg-sub{font-size:15px;color:var(--gray70);}
+  .tree-chip{
+    display:inline-block;background:var(--surface-alt);color:var(--ink-soft);font-size:13px;font-weight:600;font-style:italic;
+    padding:3px 8px;border-radius:2px;margin-top:3px;font-family:var(--font-chrome);border:1px solid var(--line-light);
+  }
+  .sugg-check{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--gray30);display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px;}
+  .suggestion-row.picked .sugg-check{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+  .attached-tree-row{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--gray05);border-radius:8px;
+    padding:12px;margin-bottom:8px;
+  }
+  .attached-tree-row .info{flex:1;min-width:0;}
+  .attached-tree-row .sugg-sub,.group-pill{white-space:nowrap;}
+  .unlink-btn{flex-shrink:0;}
+  .attached-tree-row .tree-label{font-size:14px;color:var(--gray70);margin-bottom:2px;font-family:var(--font-chrome);}
+  .attached-tree-row .detach-link{color:var(--red);font-size:16px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:.1px;}
+  .attach-another-row{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:400;font-size:16px;cursor:pointer;padding:9px 16px;margin:12px 0 4px;border:1px solid var(--ink);border-radius:4px;background:#fff;text-transform:none;}
+  .attach-another-row:hover{background:var(--surface-alt);}
+
+  /* tag people (multi-select) + tag details */
+  .tag-search-input{width:100%;border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;font-size:16px;font-family:var(--font-chrome);margin:6px 0 16px;background:#fff;color:var(--ink);outline:none;}
+  .tag-search-input:focus{border-color:var(--ink);box-shadow:0 0 0 2px rgba(31,31,31,.15);}
+  .tag-row{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line-faint);}
+  .tag-row:last-of-type{border-bottom:none;}
+  .tag-check{
+    width:22px;height:22px;border-radius:4px;border:1.5px solid var(--line);flex-shrink:0;margin-top:2px;
+    display:flex;align-items:center;justify-content:center;color:transparent;font-size:16px;cursor:pointer;background:#fff;
+  }
+  .tag-check.checked-existing{background:var(--line-light);border-color:var(--line-light);color:#fff;cursor:default;}
+  .tag-check.checked-new{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .tag-row-body{flex:1;min-width:0;}
+  .tag-row .sugg-avatar{width:40px;height:40px;}
+  .tag-ancestor-head{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--ink);}
+  .tag-ancestor-head .sugg-sub{color:var(--ink-faint);font-size:15px;margin-top:2px;}
+  .tag-nested-list{border-left:2px solid var(--line-light);margin-left:19px;padding-left:18px;}
+  .tag-row.nested{padding:10px 4px 10px 0;gap:10px;}
+  .tag-row.nested .tag-row-body{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .tag-row.nested .sugg-sub{color:var(--ink-faint);}
+  .tag-name-field{display:flex;align-items:center;gap:10px;margin:8px 0 16px;}
+  .tag-name-field input{flex:1;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:18px;font-family:var(--font-person);}
+  .tag-name-display{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px;}
+  .tag-name-display .val{font-size:20px;font-weight:600;color:var(--ink);}
+  .icon-btn{background:none;border:none;color:var(--ink-soft);font-size:18px;cursor:pointer;padding:4px;}
+  .unlink-btn{background:none;border:1px solid var(--danger);color:var(--danger);font-size:14px;border-radius:4px;padding:6px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-transform:none;letter-spacing:.05em;}
+  .unlink-btn:hover{background:var(--danger);color:#fff;}
+  .section-label{font-size:14px;color:var(--ink-soft);text-transform:none;letter-spacing:.05em;margin:4px 0 6px;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--gray100);color:#fff;
+    padding:12px 20px;border-radius:8px;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:200;font-family:var(--font-person);
+  }
+  .toast.toast-top{bottom:auto;top:20px;}
+  .dev-note{
+    margin:16px 32px 32px;padding:10px 14px;background:var(--surface-alt);border:1px dashed var(--line);border-radius:4px;
+    font-size:13px;color:var(--ink-soft);line-height:1.5;font-family:var(--font-chrome);
+  }
+
+  /* ---- hover states (grayscale wireframe) ---- */
+  .topnav-links span[data-stub]:hover,.topnav-right [data-stub]:hover{background:#00000010;border-radius:4px;cursor:pointer;}
+  .tab{cursor:pointer;transition:background .1s;}
+  .tab:not(.active):hover{background:var(--surface-alt);color:var(--ink);}
+  .tb-action{cursor:pointer;border-radius:4px;}
+  .tb-action:hover{background:var(--surface-muted);}
+  .back-link{cursor:pointer;}
+  .back-link:hover{text-decoration:underline;}
+  .new-album{cursor:pointer;}
+  .new-album:hover{background:#00000010;border-radius:4px;text-decoration:underline;}
+  .ph-action{cursor:pointer;border-radius:4px;padding:4px 6px;margin-left:-6px;}
+  .ph-action:hover{background:var(--surface-muted);text-decoration:none;}
+  .close-x:hover,.modal-x:hover{color:var(--ink);background:var(--surface-muted);border-radius:4px;cursor:pointer;}
+  .btn-cancel:hover{background:var(--surface-alt);border-radius:4px;cursor:pointer;}
+  .btn-link{cursor:pointer;}
+  .btn-solid,.btn-primary,.btn-danger,.pc-view-btn{cursor:pointer;}
+  .btn-primary[disabled]:hover{background:var(--line-light);}
+  .search-box:hover{border-color:var(--ink);}
+  .person-card{transition:box-shadow .12s,border-color .12s;}
+  .person-card{cursor:pointer;}
+  .person-card:hover{border-color:var(--ink);box-shadow:3px 3px 0 0 rgba(0,0,0,.12);}
+  .card{transition:box-shadow .12s,border-color .12s;}
+  .card:hover{border-color:var(--ink);box-shadow:3px 3px 0 0 rgba(0,0,0,.12);}
+  .actions-menu .item,.sort-menu .item{cursor:pointer;}
+  .sort-menu .item:hover{background:var(--surface-muted);}
+
+  /* ---- memory viewer ---- */
+  .viewer{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;font-family:var(--font-chrome);}
+  .v-top{display:flex;align-items:center;gap:20px;height:62px;padding:0 24px;border-bottom:1px solid var(--line-light);flex-shrink:0;}
+  .v-top-back{font-size:24px;cursor:pointer;padding:4px 8px;border-radius:4px;}
+  .v-top-back:hover{background:var(--surface-muted);}
+  .v-top-title{font-size:24px;font-weight:700;flex:1;}
+  .v-top-right{display:flex;gap:24px;font-size:20px;align-items:center;}
+  .v-top-right span{cursor:pointer;padding:4px 8px;border-radius:4px;font-size:16px;}
+  .v-top-right span:hover{background:var(--surface-muted);}
+  .v-body{display:flex;flex:1;min-height:0;}
+  .v-stage{flex:1;background:var(--surface-muted);position:relative;display:flex;align-items:center;justify-content:center;min-width:0;}
+  .v-stage-tools{position:absolute;top:28px;right:28px;display:flex;gap:12px;}
+  .v-stage-tools span{background:#fff;border:1px solid var(--line-light);border-radius:4px;padding:8px 14px;font-size:16px;cursor:pointer;}
+  .v-stage-tools span:hover{border-color:var(--ink);}
+  .v-image{width:100%;height:68%;}
+  .v-panel{width:420px;border-left:1px solid var(--line-light);display:flex;flex-direction:column;flex-shrink:0;background:#fff;}
+  .v-tabs{display:flex;border-bottom:1px solid var(--line-light);}
+  .v-tab{flex:1;text-align:center;padding:14px 4px 12px;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink-soft);}
+  .v-tab:hover{background:var(--surface-alt);}
+  .v-tab.active{color:var(--ink);font-weight:700;border-bottom-color:var(--ink);}
+  .v-tab-svg{display:block;margin:-1px auto 5px;}
+  .v-tab-ic{display:block;width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;margin:0 auto 6px;}
+  .v-panel-body{padding:20px 24px;overflow:auto;flex:1;}
+  .v-h2{font-size:22px;font-weight:700;margin-bottom:14px;}
+  .v-tip{display:flex;align-items:center;gap:12px;border:1px solid var(--line-light);border-radius:4px;padding:14px 16px;margin-bottom:14px;}
+  .v-tip-ic{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:19px;font-weight:700;}
+  .v-tip-text{flex:1;font-size:16px;}
+  .v-tip-x{cursor:pointer;padding:2px 6px;border-radius:4px;}
+  .v-tip-x:hover{background:var(--surface-muted);}
+  .v-select{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--ink);border-radius:4px;padding:10px 16px;font-size:16px;cursor:pointer;margin-bottom:12px;}
+  .v-select:hover{background:var(--surface-alt);}
+  .v-person{display:flex;align-items:center;gap:14px;padding:14px 6px;border-radius:4px;cursor:pointer;}
+  .v-person:hover{background:var(--surface-alt);}
+  .v-person-av{width:44px;height:44px;border-radius:50%;background:var(--surface-muted);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-soft);}
+  .v-person-meta{flex:1;}
+  .v-person-tags,.v-person-yrs{font-size:14px;color:var(--ink-soft);}
+  .v-person-name{font-size:18px;}
+  .v-attach-link{text-decoration:underline;cursor:pointer;color:var(--ink);font-size:inherit;}
+  .v-attach-link:hover{background:var(--surface-muted);border-radius:2px;}
+  .v-chev{font-size:18px;}
+  .v-detail-head{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .v-back{font-size:22px;cursor:pointer;padding:2px 8px;border-radius:4px;}
+  .v-back:hover{background:var(--surface-muted);}
+  .v-detail-title{font-size:20px;font-weight:700;}
+  .v-label{font-size:14px;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.2px;}
+  .v-block{margin-bottom:16px;}
+  .v-name-row{display:flex;justify-content:space-between;align-items:center;font-size:20px;}
+  .v-hr{border:none;border-top:1px solid var(--line-faint);margin:6px 0 16px;}
+  .v-by{display:flex;align-items:center;gap:10px;font-size:16px;}
+  .v-actions{margin-top:22px;display:flex;flex-direction:column;gap:4px;}
+  .v-act{display:flex;align-items:center;gap:12px;font-size:17px;padding:10px 8px;border-radius:4px;cursor:pointer;}
+  .v-act:hover{background:var(--surface-muted);}
+  .v-act.danger{color:var(--danger);font-weight:700;margin-top:10px;}
+  .person-card .pc-sub{margin-bottom:14px;}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="topnav-left">
+    <div class="logo">FamilySearch</div>
+    <div class="topnav-links">
+      <span data-stub="Family Tree">Family Tree</span><span data-stub="Search">Search</span><span style="font-weight:700;" data-stub="Memories">Memories</span><span data-stub="Get Involved">Get Involved</span><span data-stub="Activities">Activities</span>
+    </div>
+  </div>
+  <div class="topnav-right">
+    
+    <span class="avatar-chip" data-stub="Account menu">U</span><span data-stub="Account menu">UsernameHere</span>
+  </div>
+</div>
+<div class="tabs-row" id="tabs"></div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main" id="main"></div>
+</div>
+
+<div style="padding:16px 24px;border-top:1px solid #dcdcdc;text-align:center;font-size:14px;color:#4d4d4d;font-family:Arial, Helvetica, sans-serif;background:#fff;">Research prototype. Do not copy or share.</div>
+
+<div id="viewer-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ---------------- mock data ---------------- */
+
+const COLORS = {
+  1:'linear-gradient(135deg,#8e9ba8,#4a5568)',
+  2:'linear-gradient(135deg,#9c6b4f,#6b4226)',
+  3:'linear-gradient(135deg,#bfbfbf,#8a8a8a)',
+  4:'linear-gradient(135deg,#6fb7e6,#1a5a8a)',
+  5:'linear-gradient(135deg,#e6789c,#a8325c)'
+};
+
+function freshGeneralMemories(){
+  return [
+    {id:'g1', kind:'photo', title:'Helen with Grandpa Joe', sub:'', locked:false, photo:'linear-gradient(135deg,#6e7b63,#3c4a36)'},
+    {id:'g2', kind:'photo', title:'Clarice Ridd – 1954', sub:'', locked:true, photo:'linear-gradient(135deg,#8a6b73,#5c3c45)'},
+    {id:'g3', kind:'story', title:'Trip to Australia', sub:'While Australia has some gorgeous cities, you have got to get away from the hustle and bustle of urban life to soak in the incredible natural beauty of this country...'},
+    {id:'g4', kind:'photo', title:'Grandma and Grandpa...', sub:'Married for sixty years, grandma and...', locked:false, photo:'linear-gradient(135deg,#8a7a66,#4a3c2a)', collage:true},
+    {id:'g5', kind:'photo', title:'Daniel Duncan McArthur', sub:'Many of us knew Daniel D McArthur...', locked:false, photo:'linear-gradient(135deg,#9c9484,#5a5244)'},
+    {id:'g6', kind:'photo', title:"Tom McArthur's Road Trip to...", sub:'Uncle Tom would always talk about...', locked:true, photo:'linear-gradient(135deg,#8e8e8e,#4a4a4a)', collage:true},
+    {id:'g7', kind:'photo', title:'Thanksgiving – 1970', sub:'This was the year that we were all a...', locked:true, photo:'linear-gradient(135deg,#9c8a6b,#5a4a30)', collage:true}
+  ];
+}
+
+function makePeople(){
+  return [
+    {
+      id:1, name:'Clarice Ridd', type:'public', years:'1881–1947', pid:'RXQM-9RL',
+      attachedTrees:[{tree:'FamilySearch Family Tree', years:'1881–1947', pid:'RXQM-9RL', badge:'Public Person'}],
+      familyGroup:false, favorite:false,
+      memories:[
+        {id:'c1', kind:'photo', title:'Helen with Grandpa Joe', sub:'', locked:false, photo:COLORS[1]},
+        {id:'c2', kind:'photo', title:'Clarice Ridd – 1954', sub:'', locked:true, photo:'linear-gradient(135deg,#8a6b73,#5c3c45)'},
+        {id:'c3', kind:'story', title:'Trip to Australia', sub:'While Australia has some gorgeous cities, you have got to get away from the hustle and bustle of urban life to soak in the incredible natural beauty of this country. The Daintree Rainforest sits on the northeastern coast of Queensland...'},
+        {id:'c4', kind:'photo', title:"Tom McArthur's Road Trip to...", sub:'Uncle Tom would always talk about...', locked:true, photo:'linear-gradient(135deg,#8e8e8e,#4a4a4a)', collage:true}
+      ]
+    },
+    {
+      id:2, name:'Daniel McArthur', type:'public', years:'1873–1957', pid:'RXPY-4R6',
+      attachedTrees:[{tree:'FamilySearch Family Tree', years:'1873–1957', pid:'RXPY-4R6', badge:'Public Person'}],
+      familyGroup:false, favorite:false,
+      memories:[
+        {id:'d1', kind:'photo', title:'Daniel Duncan McArthur', sub:'Many of us knew Daniel D McArthur...', locked:false, photo:COLORS[2]},
+        {id:'d2', kind:'photo', title:'Thanksgiving – 1970', sub:'This was the year that we were all a...', locked:true, photo:'linear-gradient(135deg,#9c8a6b,#5a4a30)', collage:true}
+      ]
+    },
+    {
+      id:3, name:'Aunt Ruth', type:'unattached', years:null, pid:null,
+      attachedTrees:[], familyGroup:false, favorite:false,
+      memories:[
+        {id:'r1', kind:'photo', title:'Helen with Grandpa Joe', sub:'', locked:false, photo:COLORS[3]},
+        {id:'r2', kind:'photo', title:'Clarice Ridd – 1954', sub:'', locked:true, photo:'linear-gradient(135deg,#8a6b73,#5c3c45)'},
+        {id:'r3', kind:'story', title:'Trip to Australia', sub:'While Australia has some gorgeous cities, you have got to get away from the hustle and bustle of urban life to soak in the incredible natural beauty of this country...'},
+        {id:'r4', kind:'photo', title:"Tom McArthur's Road Trip to...", sub:'Uncle Tom would always talk about...', locked:true, photo:'linear-gradient(135deg,#8e8e8e,#4a4a4a)', collage:true}
+      ]
+    },
+    {
+      id:4, name:'Tom McArthur', type:'private', years:'1902–1981', pid:'KSPT-915',
+      attachedTrees:[{tree:'FamilySearch Family Tree', years:'1902–1981', pid:'KSPT-915', badge:'Private Person'}],
+      familyGroup:false, favorite:false,
+      memories:[
+        {id:'t1', kind:'photo', title:"Tom McArthur's Road Trip to...", sub:'Uncle Tom would always talk about...', locked:true, photo:COLORS[4], collage:true},
+        {id:'t2', kind:'photo', title:'Grandma and Grandpa...', sub:'Married for sixty years, grandma and...', locked:false, photo:'linear-gradient(135deg,#8a7a66,#4a3c2a)', collage:true},
+        {id:'t3', kind:'photo', title:'Daniel Duncan McArthur', sub:'Many of us knew Daniel D McArthur...', locked:false, photo:'linear-gradient(135deg,#9c9484,#5a5244)'},
+        {id:'t4', kind:'photo', title:'Thanksgiving – 1970', sub:'This was the year that we were all a...', locked:true, photo:'linear-gradient(135deg,#9c8a6b,#5a4a30)', collage:true}
+      ]
+    },
+    {
+      id:5, name:'Helen McArthur', type:'private', years:'1944–2019', pid:'BM9N-VD4',
+      attachedTrees:[{tree:'FamilySearch Family Tree', years:'1944–2019', pid:'BM9N-VD4', badge:'Private Person'}],
+      familyGroup:false, favorite:true,
+      memories:[
+        {id:'h1', kind:'photo', title:'Helen with Grandpa Joe', sub:'', locked:false, photo:COLORS[5]},
+        {id:'h2', kind:'photo', title:'Grandma and Grandpa...', sub:'Married for sixty years, grandma and...', locked:false, photo:'linear-gradient(135deg,#8a7a66,#4a3c2a)', collage:true}
+      ]
+    }
+  ];
+}
+
+/* ---------------- state ---------------- */
+let people = makePeople();
+let generalMemories = freshGeneralMemories();
+
+const state = {
+  sidebar: 'people',      // 'gallery' | 'people'
+  personId: null,         // drilled-into person
+  selectMode: false,
+  selectedIds: new Set(),
+  actionsOpen: false,
+  sortOpen: false,
+  peopleQuery: '',
+  sortMode: 'default',
+  viewer: null,           // {memId, openPersonId, editingName, tipDismissed}
+  modal: null             // {type:...}
+};
+
+function currentMemories(){
+  return state.personId ? getPerson(state.personId).memories : generalMemories;
+}
+function getPerson(id){ return people.find(p=>p.id===id); }
+
+function resetSelection(){
+  state.selectMode=false; state.selectedIds=new Set(); state.actionsOpen=false;
+}
+
+function stub(name){
+  const root=document.getElementById('toast-root');
+  root.innerHTML = `<div class="toast toast-top">${name} is not supported in this prototype</div>`;
+  setTimeout(()=>{ if(root.firstChild) root.innerHTML=''; }, 2200);
+}
+function showToast(msg){
+  const root=document.getElementById('toast-root');
+  root.innerHTML = `<div class="toast toast-top">${msg}</div>`;
+  setTimeout(()=>{ if(root.firstChild) root.innerHTML=''; }, 3200);
+}
+
+// Brief visual "your click registered" feedback before a committing action actually runs —
+// a real build has network latency to bridge here; this just proves the click was heard
+// and guards against a double-click firing the action twice while that gap exists.
+function pressThenRun(el, fn){
+  if(!el || el.classList.contains('btn-pressed')) return;
+  el.classList.add('btn-pressed');
+  setTimeout(fn, 160);
+}
+
+/* ---------------- render: sidebar ---------------- */
+function renderTabs(){
+  const t=(label,view)=>view?`<div class="tab ${state.sidebar===view?'active':''}" onclick="goSidebar('${view}')">${label}</div>`:`<div class="tab" data-stub="${label}">${label}</div>`;
+  document.getElementById('tabs').innerHTML = t('Overview')+t('Gallery','gallery')+t('People','people')+t('Explore');
+}
+function renderSidebar(){
+  const el = document.getElementById('sidebar');
+  el.innerHTML = `
+    <div class="side-section-label" style="margin-top:8px;margin-bottom:6px">My Memories</div>
+    <div class="side-item ${state.sidebar==='gallery'?'active':''}" onclick="goSidebar('gallery')">
+      <span class="label"><span class="icn"><span class="ic"></span></span>All Memories</span><span class="count">${generalMemories.length}</span>
+    </div>
+    <div class="side-item" data-stub="My Archive"><span class="label"><span class="icn"><span class="ic"></span></span>My Archive</span><span class="count">0</span></div>
+    <div class="side-item" data-stub="Recently Deleted"><span class="label"><span class="icn"><span class="ic"></span></span>Recently Deleted</span><span class="count">0</span></div>
+    <div class="side-section-label">Bookmarks</div>
+    <div class="side-sub" data-stub="Bookmarks"><span class="label"><span class="icn"><span class="ic"></span></span>Memories</span><span class="count">1</span></div>
+    <div class="side-section-label">Albums</div>
+    <div class="new-album" data-stub="New album">+ New Album</div>
+    <div class="side-sub" data-stub="Albums"><span class="label"><span class="icn"><span class="ic"></span></span>Ridd Family</span><span class="count">1</span></div>
+  `;
+}
+
+function goSidebar(view){
+  state.sidebar = view;
+  state.personId = null;
+  resetSelection();
+  renderAll();
+}
+
+/* ---------------- render: toolbar ---------------- */
+const sortOptions = [
+  ['most','Most Memories'],['fewest','Fewest Memories'],
+  ['az','Name (A–Z)'],['za','Name (Z–A)'],['unattached','Not Attached to Tree First']
+];
+function sortedPeople(){
+  const a = people.slice(), m = state.sortMode;
+  if(m==='most') a.sort((x,y)=>y.memories.length-x.memories.length||x.name.localeCompare(y.name));
+  else if(m==='fewest') a.sort((x,y)=>x.memories.length-y.memories.length||x.name.localeCompare(y.name));
+  else if(m==='az') a.sort((x,y)=>x.name.localeCompare(y.name));
+  else if(m==='za') a.sort((x,y)=>y.name.localeCompare(x.name));
+  else if(m==='unattached') a.sort((x,y)=>(y.type==='unattached')-(x.type==='unattached')||x.name.localeCompare(y.name));
+  return a;
+}
+function renderSortMenu(){
+  return `<span class="sort-wrap"><span class="tb-action sort-btn" onclick="toggleSortMenu()"><svg class="ico-sort" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 5.685L5.625 2.25L2.25 5.685L3.2625 6.75L4.905 5.0775V13.5H6.345L6.345 5.0475L7.9875 6.75L9 5.685ZM11.625 15.75L15 12.315L13.9875 11.25L12.345 12.9525V4.5H10.905V12.9525L9.2625 11.25L8.25 12.315L11.625 15.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg> Sort</span>
+    ${state.sortOpen ? `<div class="actions-menu sort-menu">${sortOptions.map(([k,l])=>`<div class="item" onclick="setSort('${k}')"><span>${l}</span><span class="chk">${state.sortMode===k?'✓':''}</span></div>`).join('')}</div>` : ''}</span>`;
+}
+function toggleSortMenu(){ state.sortOpen = !state.sortOpen; renderMain(); }
+function setSort(k){ state.sortMode = k; state.sortOpen = false; renderMain(); }
+
+function renderToolbar(opts){
+  opts = opts || {};
+  const hideAdd = !!opts.hideAdd;
+  const hideSelect = !!opts.hideSelect;
+  const hideListView = !!opts.hideListView;
+  const hideFilter = !!opts.hideFilter;
+  const searchPlaceholder = opts.searchPlaceholder || 'Find Memories';
+  if(state.selectMode){
+    const n = state.selectedIds.size;
+    return `
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="actions-dd-wrap">
+            <button class="btn" style="border:1px solid var(--ink);color:var(--ink);background:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer;" onclick="toggleActionsMenu(event)">Actions <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M2.79417 4.66699L1.75 5.72866L7 11.0837L12.25 5.72866L11.2058 4.66699L7 8.96032L2.79417 4.66699Z"/></svg></button>
+            ${state.actionsOpen ? renderActionsMenu() : ''}
+          </div>
+          <span class="selected-count">${n} Selected</span>
+        </div>
+        <div class="toolbar-right">
+          <span class="close-x" onclick="resetSelection(); renderAll();">✕</span>
+        </div>
+      </div>`;
+  }
+  const personHeaderActions = state.personId ? renderPersonHeaderActions(getPerson(state.personId)) : '';
+  return `
+    <div class="toolbar">
+      <div class="toolbar-left">
+        ${opts.title ? `<h1 class="page-h1">${opts.title}</h1>` : ''}
+        ${opts.titleCount ? `<span class="h1-count">${opts.titleCount}</span>` : ''}
+        ${hideAdd ? '' : `<button class="btn btn-solid" onclick="stub('Add Memories')">Add Memories</button>`}
+        ${hideSelect ? '' : `<a class="btn btn-link" onclick="enterSelectMode()">Select</a>`}
+      </div>
+      <div class="toolbar-right">
+        ${hideFilter ? '' : `<span class="tb-action" data-stub="Filter"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M2.25 4.5V6H15.75V4.5H2.25ZM7.5 13.5H10.5V12H7.5V13.5ZM13.5 9.75H4.5V8.25H13.5V9.75Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Filter</span>`}
+        ${opts.sortMenu ? renderSortMenu() : `<span class="tb-action" data-stub="Sort"><svg class="ico-sort" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 5.685L5.625 2.25L2.25 5.685L3.2625 6.75L4.905 5.0775V13.5H6.345L6.345 5.0475L7.9875 6.75L9 5.685ZM11.625 15.75L15 12.315L13.9875 11.25L12.345 12.9525V4.5H10.905V12.9525L9.2625 11.25L8.25 12.315L11.625 15.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg> Sort</span>`}
+        ${opts.liveSearch
+          ? `<input class="search-box" placeholder="${searchPlaceholder}" value="${state.peopleQuery.replace(/"/g,'&quot;')}" oninput="setPeopleQuery(this.value)">`
+          : `<input class="search-box" placeholder="${searchPlaceholder}" readonly data-stub="Search">`}
+      </div>
+    </div>`;
+}
+
+function renderActionsMenu(){
+  return `
+    <div class="actions-menu" onclick="event.stopPropagation()">
+      <div class="item" onclick="actionStub('Edit')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M14.5574 3.44228C14.8322 3.73325 14.9853 4.11831 14.9853 4.51853C14.9853 4.91875 14.8322 5.30381 14.5574 5.59478L14.0174 6.13478L11.8649 3.98228L12.4049 3.44228C12.6959 3.16749 13.081 3.01441 13.4812 3.01441C13.8814 3.01441 14.2665 3.16749 14.5574 3.44228V3.44228ZM3.30743 14.6923L3.74993 12.9373L5.06243 14.2498L3.30743 14.6923ZM10.8074 5.02478L12.9524 7.16978L6.53243 13.6198L4.37993 11.4673L10.8074 5.02478ZM15.6149 2.36228C15.3363 2.08335 15.0054 1.86208 14.6413 1.7111C14.2771 1.56013 13.8867 1.48242 13.4924 1.48242C13.0982 1.48242 12.7078 1.56013 12.3436 1.7111C11.9794 1.86208 11.6486 2.08335 11.3699 2.36228V2.36228L2.78993 10.9423C2.69947 11.0409 2.63277 11.1589 2.59493 11.2873L1.49993 15.5698C1.46955 15.6942 1.47152 15.8243 1.50566 15.9477C1.53979 16.0711 1.60495 16.1837 1.69493 16.2748V16.2748C1.79034 16.3725 1.91062 16.4423 2.04279 16.4767C2.17497 16.511 2.31401 16.5086 2.44493 16.4698L6.74993 15.4048C6.8783 15.3669 6.99631 15.3002 7.09493 15.2098L15.6149 6.65228C15.8939 6.37366 16.1151 6.0428 16.2661 5.6786C16.4171 5.31441 16.4948 4.92403 16.4948 4.52978C16.4948 4.13554 16.4171 3.74515 16.2661 3.38096C16.1151 3.01677 15.8939 2.6859 15.6149 2.40728V2.40728V2.36228Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Edit</div>
+      <div class="item" onclick="actionStub('Open in New Tab')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M11.145 3H13.89L5.25 11.67L6.33 12.75L15 4.11V6.855H16.5V1.5H11.145V3ZM12.75 15.75C13.1478 15.75 13.5294 15.592 13.8107 15.3107C14.092 15.0294 14.25 14.6478 14.25 14.25V9.75H12.75V14.25H3.75V5.25H8.25V3.75H3.75C3.35218 3.75 2.97064 3.90804 2.68934 4.18934C2.40804 4.47064 2.25 4.85218 2.25 5.25V14.25C2.25 14.6478 2.40804 15.0294 2.68934 15.3107C2.97064 15.592 3.35218 15.75 3.75 15.75H12.75Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Open in New Tab</div>
+      <div class="item" onclick="actionStub('Download')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M12.75 7.845L11.73 6.81L9.345 9.21V1.5H7.905V9.21L5.52 6.81L4.5 7.845L8.625 12L12.75 7.845ZM13.5 13.5V15H4.5V13.5H3V15C3 15.3978 3.15804 15.7794 3.43934 16.0607C3.72064 16.342 4.10218 16.5 4.5 16.5H13.5C13.8978 16.5 14.2794 16.342 14.5607 16.0607C14.842 15.7794 15 15.3978 15 15V13.5H13.5Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Download</div>
+      <div class="item" onclick="actionStub('Add to Album')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 3H7.5L9 4.5H15C15.3978 4.5 15.7794 4.65804 16.0607 4.93934C16.342 5.22064 16.5 5.60218 16.5 6V13.5C16.5 13.8978 16.342 14.2794 16.0607 14.5607C15.7794 14.842 15.3978 15 15 15H3C2.60218 15 2.22064 14.842 1.93934 14.5607C1.65804 14.2794 1.5 13.8978 1.5 13.5V4.5C1.5 4.10218 1.65804 3.72064 1.93934 3.43934C2.22064 3.15804 2.60218 3 3 3V3ZM8.3775 6L6.8775 4.5H3V13.5H15V6H8.3775Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Add to Album</div>
+      <div class="item" onclick="actionStub('Bookmark')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M12.75 14.325L9.45 12.075C9.225 11.925 8.85 11.925 8.625 12.075L5.325 14.325V3H12.825V14.325H12.75ZM12.75 1.5H5.25C4.425 1.5 3.75 2.175 3.75 3V15.75C3.75 16.05 3.9 16.275 4.125 16.425C4.35 16.575 4.65 16.575 4.875 16.425L8.925 13.725L12.975 16.425C13.125 16.5 13.275 16.575 13.425 16.575C13.575 16.575 13.65 16.575 13.8 16.5C14.025 16.35 14.175 16.125 14.175 15.825V3C14.25 2.175 13.575 1.5 12.75 1.5Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Bookmark</div>
+      <div class="item" onclick="actionStub('Make Private')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M6.75 5.25C6.75 4.0155 7.7655 3 9 3C10.2345 3 11.25 4.0155 11.25 5.25V8.25H6.75V5.25ZM12.75 8.25V5.25C12.75 3.19275 11.0573 1.5 9 1.5C6.94275 1.5 5.25 3.19275 5.25 5.25V8.25C4.42725 8.25 3.75 8.92725 3.75 9.75V15C3.75 15.8228 4.42725 16.5 5.25 16.5H12.75C13.5728 16.5 14.25 15.8228 14.25 15V9.75C14.25 8.92725 13.5728 8.25 12.75 8.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Make Private</div>
+      <hr>
+      <div class="item" onclick="openDetachConfirm()"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3.285 15.7503L4.1025 14.9328C4.3662 15.6185 4.8326 16.2077 5.43958 16.6217C6.04655 17.0358 6.76528 17.255 7.5 17.2503C9.675 17.2503 11.25 15.4653 11.25 13.0128V7.76276L12.1425 6.87026V12.0003H13.5V6.84026C13.5001 6.4401 13.4624 6.04083 13.3875 5.64776L15.75 3.28526L14.715 2.25026L2.25 14.7153L3.285 15.7503ZM5.31 13.7253L9.75 9.29276V13.0428C9.75 14.3853 9.0525 15.7353 7.5 15.7353C6.94956 15.7354 6.41911 15.5289 6.01358 15.1567C5.60805 14.7845 5.35697 14.2737 5.31 13.7253V13.7253ZM8.52 3.00026C6.6075 3.00026 5.25 4.50026 5.25 6.61526V9.78776L3.75 11.2503V6.61526C3.75 3.69776 5.805 1.50026 8.52 1.50026C9.17619 1.49333 9.82625 1.62695 10.4265 1.89215C11.0267 2.15735 11.5633 2.54797 12 3.03776L10.965 4.07276C10.6615 3.72504 10.285 3.44861 9.86238 3.26322C9.43973 3.07782 8.98136 2.98803 8.52 3.00026V3.00026ZM6 9.00026V7.33526C5.95683 6.6285 6.19538 5.93343 6.66343 5.40212C7.13149 4.87081 7.79094 4.54654 8.4975 4.50026H8.7975C9.40335 4.48735 9.99825 4.66294 10.5 5.00276L9.345 6.00026C9.17215 5.9256 8.98578 5.8873 8.7975 5.88776C8.63498 5.89068 8.47463 5.9256 8.32561 5.99051C8.17659 6.05542 8.04181 6.14906 7.92898 6.26606C7.81616 6.38307 7.72748 6.52116 7.66803 6.67244C7.60858 6.82373 7.57952 6.98524 7.5825 7.14776C7.5788 7.20019 7.5788 7.25282 7.5825 7.30526V7.55276L6 9.00026Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Delete Tag</div>
+      <div class="item danger" onclick="openDeleteConfirm()"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M11.25 3.75V2.25H6.75V3.75H2.25V5.25H15.75V3.75H11.25ZM5.25 7.5H12.75V15H5.25V7.5ZM3.75 15C3.75 15.3978 3.90804 15.7794 4.18934 16.0607C4.47064 16.342 4.85218 16.5 5.25 16.5H12.75C13.1478 16.5 13.5294 16.342 13.8107 16.0607C14.092 15.7794 14.25 15.3978 14.25 15V6H3.75V15ZM6.75 13.5H8.25V9H6.75V13.5ZM9.75 13.5H11.25V9H9.75V13.5Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Delete from Gallery</div>
+    </div>`;
+}
+
+function toggleActionsMenu(e){
+  e.stopPropagation();
+  if(state.selectedIds.size===0){ showToast('Select at least one memory first.'); return; }
+  state.actionsOpen = !state.actionsOpen;
+  renderAll();
+}
+function actionStub(name){
+  state.actionsOpen=false;
+  stub(name);
+  renderAll();
+}
+function enterSelectMode(){
+  state.selectMode = true;
+  state.selectedIds = new Set();
+  renderAll();
+}
+function toggleSelect(id){
+  if(!state.selectMode){ openViewer(id); return; }
+  if(state.selectedIds.has(id)) state.selectedIds.delete(id); else state.selectedIds.add(id);
+  renderAll();
+}
+
+/* ---------------- confirmation copy logic ---------------- */
+function isDetachingAll(){
+  return state.selectedIds.size === currentMemories().length && state.personId;
+}
+function openDetachConfirm(){
+  state.actionsOpen=false;
+  if(!state.personId){ showToast('Delete Tag is only available from a person\'s page in this prototype.'); renderAll(); return; }
+  state.modal = { type:'confirm-detach', all:isDetachingAll(), name:getPerson(state.personId).name, n:state.selectedIds.size };
+  renderAll();
+}
+function openDeleteConfirm(){
+  state.actionsOpen=false;
+  state.modal = { type:'confirm-delete', all: state.personId ? isDetachingAll() : false };
+  renderAll();
+}
+
+function confirmDetach(){
+  const person = getPerson(state.personId);
+  const ids = state.selectedIds;
+  person.memories = person.memories.filter(m=>!ids.has(m.id));
+  const wasAll = state.modal.all;
+  state.modal = null;
+  resetSelection();
+  if(wasAll){
+    people = people.filter(p=>p.id!==person.id);
+    state.personId = null;
+    state.sidebar = 'people';
+    showToast(`${person.name} removed from your People page. Memories stayed in your gallery.`);
+  } else {
+    showToast(`Deleted ${person.name}'s tag from the selected memories. The memories stay in your gallery.`);
+  }
+  renderAll();
+}
+
+function confirmDelete(){
+  const all = state.modal.all;
+  const ids = state.selectedIds;
+  // Deleting a memory removes it from the whole gallery: the All Memories grid AND every person it's tagged to.
+  const titles = new Set(currentMemories().filter(m=>ids.has(m.id)).map(m=>m.title));
+  const person = state.personId ? getPerson(state.personId) : null;
+  generalMemories = generalMemories.filter(m=>!titles.has(m.title));
+  people.forEach(p=>{ p.memories = p.memories.filter(m=>!titles.has(m.title)); });
+  const before = people.length;
+  const emptied = people.filter(p=>p.memories.length===0).map(p=>p.name);
+  people = people.filter(p=>p.memories.length>0);
+  let msg = 'Memories deleted from your gallery.';
+  if(person && emptied.includes(person.name)){
+    state.personId = null;
+    msg = `Memories deleted from your gallery. ${person.name} removed from your People page.`;
+  } else if(emptied.length){
+    msg = `Memories deleted from your gallery. ${emptied.join(', ')} removed from your People page.`;
+  }
+  state.modal = null;
+  resetSelection();
+  showToast(msg);
+  renderAll();
+}
+
+/* ---------------- gallery / people grids ---------------- */
+function renderMemoryCard(m){
+  const sel = state.selectedIds.has(m.id);
+  if(m.kind==='story'){
+    return `
+      <div class="card story-card ${state.selectMode?'selectable':''} ${sel?'selected':''}" onclick="toggleSelect('${m.id}')">
+        <div class="card-photo">
+          <div><div class="story-title">${m.title}</div><div class="story-text">${m.sub}</div></div>
+        </div>
+        ${state.selectMode?`<div class="check-badge">✓</div>`:''}
+      </div>`;
+  }
+  return `
+    <div class="card ${state.selectMode?'selectable':''} ${sel?'selected':''}" onclick="toggleSelect('${m.id}')">
+      <div class="card-photo wf-ph"></div>
+      <div class="card-body">
+        <div class="card-title">${m.title}</div>
+        ${m.sub?`<div class="card-sub">${m.sub}</div>`:''}
+      </div>
+      ${state.selectMode?`<div class="check-badge">✓</div>`:''}
+    </div>`;
+}
+
+function renderGalleryView(){
+  return `${renderToolbar()}<div class="grid-wrap flush"><div class="grid">${generalMemories.map(renderMemoryCard).join('')}</div></div>`;
+}
+
+function renderPeopleGrid(){
+  return `
+    ${renderToolbar({title:'People', sortMenu:true, liveSearch:true, hideAdd:true, hideSelect:true, hideListView:true, hideFilter:true, searchPlaceholder:'Search People'})}
+    <div class="grid-wrap flush" id="people-results">${renderPeopleResults()}</div>`;
+}
+function setPeopleQuery(v){
+  state.peopleQuery = v;
+  document.getElementById('people-results').innerHTML = renderPeopleResults();
+}
+function renderPersonCard(p){
+  return `
+        <div class="person-card" onclick="openPerson(${p.id})">
+          <div class="pc-avatar" style="background:${initialsColor(p.id)}">${initials(p.name)}</div>
+          <div class="pc-count">${p.memories.length} ${p.memories.length===1?'memory':'memories'}</div>
+          <div class="pc-name">${p.name}</div>
+          <div class="pc-sub">${personSubline(p)}</div>
+          <a class="pc-view-btn" onclick="event.stopPropagation();openPerson(${p.id})">View Memories</a>
+        </div>`;
+}
+function renderPeopleResults(){
+  const q = state.peopleQuery.trim().toLowerCase();
+  const list = sortedPeople().filter(p=>p.name.toLowerCase().includes(q));
+  if(!list.length) return `<div class="empty-results">No person with matching name found.</div>`;
+  return `<div class="grid-count">${list.length} ${list.length===1?'person':'people'}</div><div class="grid">${list.map(renderPersonCard).join('')}</div>`;
+}
+
+function personSubline(p){
+  if(p.type==='unattached') return 'Not attached to tree';
+  if(p.attachedTrees.length>1) return `Attached to ${p.attachedTrees.length} trees`;
+  return `${p.years} · ${p.pid}`;
+}
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join(''); }
+function initialsColor(id){ return '#e4e4e4'; } /* wireframe: flat neutral gray, no color-coding per person */
+
+function toggleFavorite(id){
+  const p = getPerson(id);
+  p.favorite = !p.favorite;
+  renderAll();
+}
+
+/* ---------------- person detail page ---------------- */
+function openPerson(id){
+  state.personId = id;
+  resetSelection();
+  renderAll();
+}
+function backToPeople(){
+  state.personId = null;
+  resetSelection();
+  renderAll();
+}
+
+function renderPersonHeaderActions(p){
+  let attachLabel, attachHandler, attachIcon;
+  if(p.type==='unattached'){
+    attachLabel='Attach to Tree'; attachIcon='<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M15 3V6H12.75V3H15ZM15 12V15H12.75V12H15ZM3 10.5V7.5H5.25V10.5H3ZM11.25 2.25V3.75H10.5C9.90326 3.75 9.33097 3.98705 8.90901 4.40901C8.48705 4.83097 8.25 5.40326 8.25 6V8.25H6.75V6.75C6.75 6.55109 6.67098 6.36032 6.53033 6.21967C6.38968 6.07902 6.19891 6 6 6H2.25C2.05109 6 1.86032 6.07902 1.71967 6.21967C1.57902 6.36032 1.5 6.55109 1.5 6.75V11.25C1.5 11.4489 1.57902 11.6397 1.71967 11.7803C1.86032 11.921 2.05109 12 2.25 12H6C6.19891 12 6.38968 11.921 6.53033 11.7803C6.67098 11.6397 6.75 11.4489 6.75 11.25V9.75H8.25V12C8.25 12.5967 8.48705 13.169 8.90901 13.591C9.33097 14.0129 9.90326 14.25 10.5 14.25H11.25V15.75C11.25 15.9489 11.329 16.1397 11.4697 16.2803C11.6103 16.421 11.8011 16.5 12 16.5H15.75C15.9489 16.5 16.1397 16.421 16.2803 16.2803C16.421 16.1397 16.5 15.9489 16.5 15.75V11.25C16.5 11.0511 16.421 10.8603 16.2803 10.7197C16.1397 10.579 15.9489 10.5 15.75 10.5H12C11.8011 10.5 11.6103 10.579 11.4697 10.7197C11.329 10.8603 11.25 11.0511 11.25 11.25V12.75H10.5C10.3011 12.75 10.1103 12.671 9.96967 12.5303C9.82902 12.3897 9.75 12.1989 9.75 12V6C9.75 5.80109 9.82902 5.61032 9.96967 5.46967C10.1103 5.32902 10.3011 5.25 10.5 5.25H11.25V6.75C11.25 6.94891 11.329 7.13968 11.4697 7.28033C11.6103 7.42098 11.8011 7.5 12 7.5H15.75C15.9489 7.5 16.1397 7.42098 16.2803 7.28033C16.421 7.13968 16.5 6.94891 16.5 6.75V2.25C16.5 2.05109 16.421 1.86032 16.2803 1.71967C16.1397 1.57902 15.9489 1.5 15.75 1.5H12C11.8011 1.5 11.6103 1.57902 11.4697 1.71967C11.329 1.86032 11.25 2.05109 11.25 2.25V2.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>';
+    attachHandler=`openAttachModal(${p.id})`;
+  } else {
+    attachLabel='View in Tree'; attachIcon=TREE_SVG;
+    attachHandler=`stub('View in Tree')`;
+  }
+  return `
+    <div class="person-header-right">
+      <span class="ph-action" onclick="${attachHandler}">
+        ${attachIcon} ${attachLabel}
+      </span>
+      <span class="ph-action" onclick="openTagDetails(${p.id})"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M14.5574 3.44228C14.8322 3.73325 14.9853 4.11831 14.9853 4.51853C14.9853 4.91875 14.8322 5.30381 14.5574 5.59478L14.0174 6.13478L11.8649 3.98228L12.4049 3.44228C12.6959 3.16749 13.081 3.01441 13.4812 3.01441C13.8814 3.01441 14.2665 3.16749 14.5574 3.44228V3.44228ZM3.30743 14.6923L3.74993 12.9373L5.06243 14.2498L3.30743 14.6923ZM10.8074 5.02478L12.9524 7.16978L6.53243 13.6198L4.37993 11.4673L10.8074 5.02478ZM15.6149 2.36228C15.3363 2.08335 15.0054 1.86208 14.6413 1.7111C14.2771 1.56013 13.8867 1.48242 13.4924 1.48242C13.0982 1.48242 12.7078 1.56013 12.3436 1.7111C11.9794 1.86208 11.6486 2.08335 11.3699 2.36228V2.36228L2.78993 10.9423C2.69947 11.0409 2.63277 11.1589 2.59493 11.2873L1.49993 15.5698C1.46955 15.6942 1.47152 15.8243 1.50566 15.9477C1.53979 16.0711 1.60495 16.1837 1.69493 16.2748V16.2748C1.79034 16.3725 1.91062 16.4423 2.04279 16.4767C2.17497 16.511 2.31401 16.5086 2.44493 16.4698L6.74993 15.4048C6.8783 15.3669 6.99631 15.3002 7.09493 15.2098L15.6149 6.65228C15.8939 6.37366 16.1151 6.0428 16.2661 5.6786C16.4171 5.31441 16.4948 4.92403 16.4948 4.52978C16.4948 4.13554 16.4171 3.74515 16.2661 3.38096C16.1151 3.01677 15.8939 2.6859 15.6149 2.40728V2.40728V2.36228Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Edit Tag</span>
+    </div>`;
+}
+
+function renderPersonPage(){
+  const p = getPerson(state.personId);
+  if(!p) { backToPeople(); return ''; }
+  return `
+    <div class="toolbar person-top"><div class="toolbar-left"><a class="back-link" onclick="backToPeople()">‹ Back to People</a></div></div>
+    <div class="person-header">
+      <div class="person-header-left">
+        <div class="person-block-row">
+          <div class="person-avatar" style="background:${initialsColor(p.id)}" title="Prototype placeholder — no real photo imagery">${initials(p.name)}</div>
+          <div class="person-meta">
+            <div class="count">${p.memories.length} memories</div>
+            <div class="name">${p.name}</div>
+            <div class="sub">${p.type==='unattached' ? 'Not attached to tree' : `${p.years||''} ${p.pid? '• '+p.pid:''}`}</div>
+          </div>
+        </div>
+        ${renderPersonHeaderActions(p)}
+      </div>
+    </div>
+    <div class="person-gray">
+    ${renderToolbar()}
+    <div class="grid-wrap"><div class="grid">${p.memories.map(renderMemoryCard).join('')}</div></div>
+    </div>
+  `;
+}
+
+/* ---------------- attach to tree flow ---------------- */
+function openAttachModal(personId){
+  state.modal = { type:'attach-intro', personId };
+  renderAll();
+}
+function openAttachSearch(){
+  state.modal = { type:'attach-search', personId: state.modal.personId, picked:null };
+  renderAll();
+}
+function findPersonId(){
+  const inp = document.getElementById('pidInput');
+  const val = inp && inp.value.trim();
+  if(!val){ document.querySelectorAll('.btn-pressed').forEach(e=>e.classList.remove('btn-pressed')); showToast('Enter a Person ID to search.'); return; }
+  // Person ID lookup mocked to always resolve to the same match (Ruth Miller) so this
+  // click-through can demonstrate the find-by-ID path end to end.
+  state.modal = { type:'attach-ready', personId: state.modal.personId, picked:0 };
+  renderAll();
+}
+function pickSuggestion(idx){
+  state.modal.picked = idx;
+  renderAll();
+}
+function proceedToReadyToAttach(){
+  state.modal = { type:'attach-ready', personId: state.modal.personId, picked: state.modal.picked };
+  renderAll();
+}
+function confirmAttach(){
+  const p = getPerson(state.modal.personId);
+  const cand = SUGGESTIONS[state.modal.picked];
+  p.type = 'public';
+  p.years = cand.years;
+  p.pid = cand.pid;
+  p.attachedTrees = [{tree:'FamilySearch Family Tree', name:cand.name, years:cand.years, pid:cand.pid, badge:'Public Person'}];
+  state.modal = null;
+  showToast(`Attached "${p.name}" to ${cand.name}.`);
+  renderAll();
+}
+function openTagDetails(personId){
+  state.modal = { type:'tag-details', personId, editingName:false };
+  renderAll();
+}
+function detachOneTree(pid, personId){
+  const p = getPerson(personId || state.modal.personId);
+  const idx = p.attachedTrees.findIndex(t=>t.pid===pid);
+  if(idx===-1) return;
+  p.attachedTrees.splice(idx,1);
+  if(p.attachedTrees.length===0){
+    p.type='unattached'; p.years=null; p.pid=null; p.familyGroup=false;
+    showToast(`${p.name} is now unattached to any tree.`);
+  } else if(p.attachedTrees.length===1){
+    p.familyGroup=false; p.years=p.attachedTrees[0].years; p.pid=p.attachedTrees[0].pid;
+  }
+  renderAll();
+}
+
+const SUGGESTIONS = [
+  {name:'Ruth Miller', years:'1940–2015', pid:'KWAT-909', tree:'FamilySearch Family Tree'},
+  {name:'Ruth Miller', years:'1940–2015', pid:'KSPT-915', tree:'FamilySearch Family Tree'}
+];
+
+/* ---------------- tag details ---------------- */
+function startEditTagName(){
+  state.modal.editingName = true; state.modal.draft = undefined;
+  renderAll();
+}
+function saveTagName(){
+  const p = getPerson(state.modal.personId);
+  const inp = document.getElementById('tagNameInput');
+  if(inp && inp.value.trim()) p.name = inp.value.trim();
+  state.modal.editingName = false; state.modal.draft = undefined;
+  renderAll();
+}
+function cancelEditTagName(){
+  state.modal.editingName = false; state.modal.draft = undefined;
+  renderAll();
+}
+
+function renderModal(){
+  if(!state.modal) return '';
+  const m = state.modal;
+
+  if(m.type==='confirm-discard'){
+    // stack: keep the previous modal visible underneath, confirm on top
+    state.modal = m.prev; const base = renderModal(); state.modal = m;
+    return base + `<div class="overlay overlay-top" onclick="if(event.target===this) discardKeepEditing();">
+      <div class="modal modal-confirm">
+        <div class="modal-head"><div><div class="modal-title">Discard changes?</div></div></div>
+        <div class="modal-body">You have unsaved changes. If you leave now, they won't be saved.</div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="discardKeepEditing()">Keep Editing</button>
+          <button class="btn-danger" onclick="discardConfirm()">Discard</button>
+        </div>
+      </div></div>`;
+  }
+
+  if(m.type==='confirm-viewer-tag'){
+    const p = getPerson(m.personId);
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">Delete Tag</div></div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="modal-body">This memory will stay in your gallery, but it will no longer be tagged to ${p.name}.</div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-danger" onclick="confirmViewerDeleteTag()">Delete Tag</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='confirm-detach'){
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">${m.all?'Delete Tag from All Memories':'Delete Tag'}</div>
+          ${m.all?'<div class="modal-sub">Bulk remove tag from memories</div>':''}</div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="modal-body">
+          ${m.all
+            ? `By deleting this tag from all memories, ${m.name} will no longer appear on your People page. The memories will stay in your gallery. To bring ${m.name} back, tag them in another memory.`
+            : (m.n>1
+                ? `These ${m.n} memories will stay in your gallery, but they will no longer be tagged to ${m.name}.`
+                : `This memory will stay in your gallery, but it will no longer be tagged to ${m.name}.`)}
+        </div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-danger" onclick="confirmDetach()">Delete Tag</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='confirm-delete'){
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">${m.all?'Delete All from Gallery':'Delete from Gallery?'}</div>
+          ${m.all?'<div class="modal-sub">Bulk delete memories from your gallery</div>':''}</div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="modal-body">
+          ${m.all
+            ? 'This will permanently delete these memories from your gallery, and this person will no longer appear on your People page.'
+            : 'Deleted memories will stay in your gallery for 30 days before being permanently removed.'}
+        </div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-danger" onclick="confirmDelete()">Delete from Gallery</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='attach-intro'){
+    const p = getPerson(m.personId);
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">Attach to Family Tree</div><div class="modal-sub">Find the correct person</div></div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="modal-body">Search Family Tree for "${p.name}." If you already know the Person ID, enter it in the field below.</div>
+        <a class="modal-link-btn" onclick="showToast('Search Family Tree is not available. Try a Person ID for this demo.')"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M15 3V6H12.75V3H15ZM15 12V15H12.75V12H15ZM3 10.5V7.5H5.25V10.5H3ZM11.25 2.25V3.75H10.5C9.90326 3.75 9.33097 3.98705 8.90901 4.40901C8.48705 4.83097 8.25 5.40326 8.25 6V8.25H6.75V6.75C6.75 6.55109 6.67098 6.36032 6.53033 6.21967C6.38968 6.07902 6.19891 6 6 6H2.25C2.05109 6 1.86032 6.07902 1.71967 6.21967C1.57902 6.36032 1.5 6.55109 1.5 6.75V11.25C1.5 11.4489 1.57902 11.6397 1.71967 11.7803C1.86032 11.921 2.05109 12 2.25 12H6C6.19891 12 6.38968 11.921 6.53033 11.7803C6.67098 11.6397 6.75 11.4489 6.75 11.25V9.75H8.25V12C8.25 12.5967 8.48705 13.169 8.90901 13.591C9.33097 14.0129 9.90326 14.25 10.5 14.25H11.25V15.75C11.25 15.9489 11.329 16.1397 11.4697 16.2803C11.6103 16.421 11.8011 16.5 12 16.5H15.75C15.9489 16.5 16.1397 16.421 16.2803 16.2803C16.421 16.1397 16.5 15.9489 16.5 15.75V11.25C16.5 11.0511 16.421 10.8603 16.2803 10.7197C16.1397 10.579 15.9489 10.5 15.75 10.5H12C11.8011 10.5 11.6103 10.579 11.4697 10.7197C11.329 10.8603 11.25 11.0511 11.25 11.25V12.75H10.5C10.3011 12.75 10.1103 12.671 9.96967 12.5303C9.82902 12.3897 9.75 12.1989 9.75 12V6C9.75 5.80109 9.82902 5.61032 9.96967 5.46967C10.1103 5.32902 10.3011 5.25 10.5 5.25H11.25V6.75C11.25 6.94891 11.329 7.13968 11.4697 7.28033C11.6103 7.42098 11.8011 7.5 12 7.5H15.75C15.9489 7.5 16.1397 7.42098 16.2803 7.28033C16.421 7.13968 16.5 6.94891 16.5 6.75V2.25C16.5 2.05109 16.421 1.86032 16.2803 1.71967C16.1397 1.57902 15.9489 1.5 15.75 1.5H12C11.8011 1.5 11.6103 1.57902 11.4697 1.71967C11.329 1.86032 11.25 2.05109 11.25 2.25V2.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Search Family Tree</a>
+        <div style="font-size:14px;color:var(--gray70);margin:14px 0 6px;font-family:var(--font-chrome);">Person ID</div>
+        <div class="pid-row">
+          <input id="pidInput" placeholder="e.g. FWCJ-8R2" onkeydown="if(event.key==='Enter') findPersonId();">
+          <button onclick="pressThenRun(this, findPersonId)">Find ID</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='attach-search'){
+    const p = getPerson(m.personId);
+    return overlay(`
+      <div class="modal wide">
+        <div class="modal-head">
+          <div><div class="modal-title">Attach to Tree</div></div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="suggestion-label">Suggested people named "${p.name.split(' ').slice(-1)[0]}"</div>
+        ${SUGGESTIONS.map((s,i)=>`
+          <div class="suggestion-row ${m.picked===i?'picked':''}" onclick="pickSuggestion(${i})">
+            <div class="sugg-avatar" style="background:${initialsColor((i%5)+1)};border-radius:50%;"></div>
+            <div>
+              <div class="sugg-name">${s.name}</div>
+              <div class="sugg-sub">${s.years} · ${s.pid}</div>
+              <span class="tree-chip">${s.tree}</span>
+            </div>
+            <div class="sugg-check">✓</div>
+          </div>
+        `).join('')}
+        <div style="font-size:15px;color:var(--gray70);margin:10px 0 16px;font-family:var(--font-chrome);">Suggestions are people you've tagged, people you've viewed recently, and your relatives in each of your trees. Choose one person in each tree.</div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" ${m.picked===null?'disabled':''} onclick="proceedToReadyToAttach()">Continue</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='attach-ready'){
+    const p = getPerson(m.personId);
+    const s = SUGGESTIONS[m.picked];
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">Ready to Attach</div>
+          <span class="modal-x" onclick="closeModal()">✕</span>
+        </div>
+        <div class="modal-body">Attach "${p.name}" to this person?</div>
+        <div class="suggestion-row picked" style="cursor:default;">
+          <div class="sugg-avatar" style="background:${initialsColor((m.picked%5)+1)};border-radius:50%;"></div>
+          <div>
+            <div class="sugg-name">${s.name}</div>
+            <div class="sugg-sub">${s.years} · ${s.pid}</div>
+            <span class="tree-chip">${s.tree}</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="pressThenRun(this, confirmAttach)">Confirm</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='confirm-discard'){
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">Discard changes?</div></div>
+        </div>
+        <div class="modal-body">You have unsaved changes. If you leave now, they won't be saved.</div>
+        <div class="modal-foot">
+          <button class="btn-cancel" onclick="discardKeepEditing()">Keep Editing</button>
+          <button class="btn-danger" onclick="discardConfirm()">Discard</button>
+        </div>
+      </div>`);
+  }
+
+  if(m.type==='tag-details'){
+    const p = getPerson(m.personId);
+    return overlay(`
+      <div class="modal">
+        <div class="modal-head">
+          <div><div class="modal-title">Tag Details</div><div class="modal-sub">${p.name}</div></div>
+          <span class="modal-x" onclick="requestCloseModal()">✕</span>
+        </div>
+        <div class="section-label" style="margin-top:14px;">Name</div>
+        ${m.editingName
+          ? `<div class="tag-name-field">
+               <input id="tagNameInput" value="${escAttr(m.draft!==undefined?m.draft:p.name)}" oninput="state.modal.draft=this.value" onkeydown="if(event.key==='Enter') saveTagName(); if(event.key==='Escape') cancelEditTagName();">
+               <button class="icon-btn" onclick="saveTagName()" title="Save">✓</button>
+               <button class="icon-btn" onclick="cancelEditTagName()" title="Cancel">✕</button>
+             </div>`
+          : `<div class="tag-name-display">
+               <span class="val">${p.name}</span>
+               <button class="icon-btn" onclick="startEditTagName()"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M14.5574 3.44228C14.8322 3.73325 14.9853 4.11831 14.9853 4.51853C14.9853 4.91875 14.8322 5.30381 14.5574 5.59478L14.0174 6.13478L11.8649 3.98228L12.4049 3.44228C12.6959 3.16749 13.081 3.01441 13.4812 3.01441C13.8814 3.01441 14.2665 3.16749 14.5574 3.44228V3.44228ZM3.30743 14.6923L3.74993 12.9373L5.06243 14.2498L3.30743 14.6923ZM10.8074 5.02478L12.9524 7.16978L6.53243 13.6198L4.37993 11.4673L10.8074 5.02478ZM15.6149 2.36228C15.3363 2.08335 15.0054 1.86208 14.6413 1.7111C14.2771 1.56013 13.8867 1.48242 13.4924 1.48242C13.0982 1.48242 12.7078 1.56013 12.3436 1.7111C11.9794 1.86208 11.6486 2.08335 11.3699 2.36228V2.36228L2.78993 10.9423C2.69947 11.0409 2.63277 11.1589 2.59493 11.2873L1.49993 15.5698C1.46955 15.6942 1.47152 15.8243 1.50566 15.9477C1.53979 16.0711 1.60495 16.1837 1.69493 16.2748V16.2748C1.79034 16.3725 1.91062 16.4423 2.04279 16.4767C2.17497 16.511 2.31401 16.5086 2.44493 16.4698L6.74993 15.4048C6.8783 15.3669 6.99631 15.3002 7.09493 15.2098L15.6149 6.65228C15.8939 6.37366 16.1151 6.0428 16.2661 5.6786C16.4171 5.31441 16.4948 4.92403 16.4948 4.52978C16.4948 4.13554 16.4171 3.74515 16.2661 3.38096C16.1151 3.01677 15.8939 2.6859 15.6149 2.40728V2.40728V2.36228Z" fill-rule="evenodd" clip-rule="evenodd"/></svg></button>
+             </div>`
+        }
+        <hr style="border:none;border-top:1px solid var(--line-faint);margin:4px 0 16px;">
+        <div class="section-label">Appears in These Trees</div>
+        ${p.attachedTrees.length===0
+          ? `<div class="sugg-sub" style="padding:8px 2px 4px;">This tag isn't attached to any person or tree.</div>`
+          : p.attachedTrees.map((t,i)=>`
+          <div class="attached-tree-row">
+            <div class="sugg-avatar" style="border-radius:50%;"></div>
+            <div class="info">
+              <div class="sugg-name">${t.name||p.name}</div>
+              <div class="sugg-sub">${t.years} · ${t.pid}</div>
+              <div class="group-pill">${treeLabel(t.tree, false)}</div>
+            </div>
+            <button class="unlink-btn" onclick="pressThenRun(this, ()=>detachOneTree('${t.pid}'))"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3.285 15.7503L4.1025 14.9328C4.3662 15.6185 4.8326 16.2077 5.43958 16.6217C6.04655 17.0358 6.76528 17.255 7.5 17.2503C9.675 17.2503 11.25 15.4653 11.25 13.0128V7.76276L12.1425 6.87026V12.0003H13.5V6.84026C13.5001 6.4401 13.4624 6.04083 13.3875 5.64776L15.75 3.28526L14.715 2.25026L2.25 14.7153L3.285 15.7503ZM5.31 13.7253L9.75 9.29276V13.0428C9.75 14.3853 9.0525 15.7353 7.5 15.7353C6.94956 15.7354 6.41911 15.5289 6.01358 15.1567C5.60805 14.7845 5.35697 14.2737 5.31 13.7253V13.7253ZM8.52 3.00026C6.6075 3.00026 5.25 4.50026 5.25 6.61526V9.78776L3.75 11.2503V6.61526C3.75 3.69776 5.805 1.50026 8.52 1.50026C9.17619 1.49333 9.82625 1.62695 10.4265 1.89215C11.0267 2.15735 11.5633 2.54797 12 3.03776L10.965 4.07276C10.6615 3.72504 10.285 3.44861 9.86238 3.26322C9.43973 3.07782 8.98136 2.98803 8.52 3.00026V3.00026ZM6 9.00026V7.33526C5.95683 6.6285 6.19538 5.93343 6.66343 5.40212C7.13149 4.87081 7.79094 4.54654 8.4975 4.50026H8.7975C9.40335 4.48735 9.99825 4.66294 10.5 5.00276L9.345 6.00026C9.17215 5.9256 8.98578 5.8873 8.7975 5.88776C8.63498 5.89068 8.47463 5.9256 8.32561 5.99051C8.17659 6.05542 8.04181 6.14906 7.92898 6.26606C7.81616 6.38307 7.72748 6.52116 7.66803 6.67244C7.60858 6.82373 7.57952 6.98524 7.5825 7.14776C7.5788 7.20019 7.5788 7.25282 7.5825 7.30526V7.55276L6 9.00026Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Detach</button>
+          </div>
+        `).join('')}
+        ${p.type==='unattached' ? `<div class="attach-another-row" onclick="closeModal(); openAttachModal(${p.id});"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M15 3V6H12.75V3H15ZM15 12V15H12.75V12H15ZM3 10.5V7.5H5.25V10.5H3ZM11.25 2.25V3.75H10.5C9.90326 3.75 9.33097 3.98705 8.90901 4.40901C8.48705 4.83097 8.25 5.40326 8.25 6V8.25H6.75V6.75C6.75 6.55109 6.67098 6.36032 6.53033 6.21967C6.38968 6.07902 6.19891 6 6 6H2.25C2.05109 6 1.86032 6.07902 1.71967 6.21967C1.57902 6.36032 1.5 6.55109 1.5 6.75V11.25C1.5 11.4489 1.57902 11.6397 1.71967 11.7803C1.86032 11.921 2.05109 12 2.25 12H6C6.19891 12 6.38968 11.921 6.53033 11.7803C6.67098 11.6397 6.75 11.4489 6.75 11.25V9.75H8.25V12C8.25 12.5967 8.48705 13.169 8.90901 13.591C9.33097 14.0129 9.90326 14.25 10.5 14.25H11.25V15.75C11.25 15.9489 11.329 16.1397 11.4697 16.2803C11.6103 16.421 11.8011 16.5 12 16.5H15.75C15.9489 16.5 16.1397 16.421 16.2803 16.2803C16.421 16.1397 16.5 15.9489 16.5 15.75V11.25C16.5 11.0511 16.421 10.8603 16.2803 10.7197C16.1397 10.579 15.9489 10.5 15.75 10.5H12C11.8011 10.5 11.6103 10.579 11.4697 10.7197C11.329 10.8603 11.25 11.0511 11.25 11.25V12.75H10.5C10.3011 12.75 10.1103 12.671 9.96967 12.5303C9.82902 12.3897 9.75 12.1989 9.75 12V6C9.75 5.80109 9.82902 5.61032 9.96967 5.46967C10.1103 5.32902 10.3011 5.25 10.5 5.25H11.25V6.75C11.25 6.94891 11.329 7.13968 11.4697 7.28033C11.6103 7.42098 11.8011 7.5 12 7.5H15.75C15.9489 7.5 16.1397 7.42098 16.2803 7.28033C16.421 7.13968 16.5 6.94891 16.5 6.75V2.25C16.5 2.05109 16.421 1.86032 16.2803 1.71967C16.1397 1.57902 15.9489 1.5 15.75 1.5H12C11.8011 1.5 11.6103 1.57902 11.4697 1.71967C11.329 1.86032 11.25 2.05109 11.25 2.25V2.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg> Attach to Tree</div>` : ''}
+        <div class="modal-foot" style="margin-top:12px;">
+          <button class="btn-primary" onclick="requestCloseModal()">Done</button>
+        </div>
+      </div>`);
+  }
+
+  return '';
+}
+
+function overlay(inner){
+  return `<div class="overlay" onclick="if(event.target.classList.contains('overlay')) requestCloseModal();">${inner}</div>`;
+}
+function closeModal(){ state.modal=null; renderAll(); }
+
+/* ---- generic "discard unsaved changes?" guard — reusable for any action with unsaved edits ---- */
+const escAttr = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+function askDiscard(onDiscard){
+  state.modal = { type:'confirm-discard', prev:state.modal, onDiscard };
+  renderAll();
+}
+function discardKeepEditing(){ state.modal = state.modal.prev; renderAll(); }
+function discardConfirm(){ const fn = state.modal.onDiscard; state.modal = state.modal.prev; fn(); }
+function tagDraftDirty(m){ return m.editingName && m.draft!==undefined && m.draft.trim()!==getPerson(m.personId).name; }
+function requestCloseModal(){
+  const m = state.modal;
+  if(m && m.type==='tag-details' && tagDraftDirty(m)){ askDiscard(()=>closeModal()); return; }
+  closeModal();
+}
+function viewerDirty(){
+  const v = state.viewer;
+  return v && v.editingName && v.draft!==undefined && v.draft.trim()!==getPerson(v.openPersonId).name;
+}
+function viewerGuard(fn){
+  if(viewerDirty()){ askDiscard(()=>{ state.viewer.editingName=false; state.viewer.draft=undefined; state.modal=null; fn(); }); }
+  else fn();
+}
+
+
+/* viewer icons (shared with the rest of the prototype) */
+const PENCIL_SVG = `<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M14.5574 3.44228C14.8322 3.73325 14.9853 4.11831 14.9853 4.51853C14.9853 4.91875 14.8322 5.30381 14.5574 5.59478L14.0174 6.13478L11.8649 3.98228L12.4049 3.44228C12.6959 3.16749 13.081 3.01441 13.4812 3.01441C13.8814 3.01441 14.2665 3.16749 14.5574 3.44228V3.44228ZM3.30743 14.6923L3.74993 12.9373L5.06243 14.2498L3.30743 14.6923ZM10.8074 5.02478L12.9524 7.16978L6.53243 13.6198L4.37993 11.4673L10.8074 5.02478ZM15.6149 2.36228C15.3363 2.08335 15.0054 1.86208 14.6413 1.7111C14.2771 1.56013 13.8867 1.48242 13.4924 1.48242C13.0982 1.48242 12.7078 1.56013 12.3436 1.7111C11.9794 1.86208 11.6486 2.08335 11.3699 2.36228V2.36228L2.78993 10.9423C2.69947 11.0409 2.63277 11.1589 2.59493 11.2873L1.49993 15.5698C1.46955 15.6942 1.47152 15.8243 1.50566 15.9477C1.53979 16.0711 1.60495 16.1837 1.69493 16.2748V16.2748C1.79034 16.3725 1.91062 16.4423 2.04279 16.4767C2.17497 16.511 2.31401 16.5086 2.44493 16.4698L6.74993 15.4048C6.8783 15.3669 6.99631 15.3002 7.09493 15.2098L15.6149 6.65228C15.8939 6.37366 16.1151 6.0428 16.2661 5.6786C16.4171 5.31441 16.4948 4.92403 16.4948 4.52978C16.4948 4.13554 16.4171 3.74515 16.2661 3.38096C16.1151 3.01677 15.8939 2.6859 15.6149 2.40728V2.40728V2.36228Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+const DETACH_SVG = `<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3.285 15.7503L4.1025 14.9328C4.3662 15.6185 4.8326 16.2077 5.43958 16.6217C6.04655 17.0358 6.76528 17.255 7.5 17.2503C9.675 17.2503 11.25 15.4653 11.25 13.0128V7.76276L12.1425 6.87026V12.0003H13.5V6.84026C13.5001 6.4401 13.4624 6.04083 13.3875 5.64776L15.75 3.28526L14.715 2.25026L2.25 14.7153L3.285 15.7503ZM5.31 13.7253L9.75 9.29276V13.0428C9.75 14.3853 9.0525 15.7353 7.5 15.7353C6.94956 15.7354 6.41911 15.5289 6.01358 15.1567C5.60805 14.7845 5.35697 14.2737 5.31 13.7253V13.7253ZM8.52 3.00026C6.6075 3.00026 5.25 4.50026 5.25 6.61526V9.78776L3.75 11.2503V6.61526C3.75 3.69776 5.805 1.50026 8.52 1.50026C9.17619 1.49333 9.82625 1.62695 10.4265 1.89215C11.0267 2.15735 11.5633 2.54797 12 3.03776L10.965 4.07276C10.6615 3.72504 10.285 3.44861 9.86238 3.26322C9.43973 3.07782 8.98136 2.98803 8.52 3.00026V3.00026ZM6 9.00026V7.33526C5.95683 6.6285 6.19538 5.93343 6.66343 5.40212C7.13149 4.87081 7.79094 4.54654 8.4975 4.50026H8.7975C9.40335 4.48735 9.99825 4.66294 10.5 5.00276L9.345 6.00026C9.17215 5.9256 8.98578 5.8873 8.7975 5.88776C8.63498 5.89068 8.47463 5.9256 8.32561 5.99051C8.17659 6.05542 8.04181 6.14906 7.92898 6.26606C7.81616 6.38307 7.72748 6.52116 7.66803 6.67244C7.60858 6.82373 7.57952 6.98524 7.5825 7.14776C7.5788 7.20019 7.5788 7.25282 7.5825 7.30526V7.55276L6 9.00026Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+const TREE_SVG = `<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M15 3V6H12.75V3H15ZM15 12V15H12.75V12H15ZM3 10.5V7.5H5.25V10.5H3ZM11.25 2.25V3.75H10.5C9.90326 3.75 9.33097 3.98705 8.90901 4.40901C8.48705 4.83097 8.25 5.40326 8.25 6V8.25H6.75V6.75C6.75 6.55109 6.67098 6.36032 6.53033 6.21967C6.38968 6.07902 6.19891 6 6 6H2.25C2.05109 6 1.86032 6.07902 1.71967 6.21967C1.57902 6.36032 1.5 6.55109 1.5 6.75V11.25C1.5 11.4489 1.57902 11.6397 1.71967 11.7803C1.86032 11.921 2.05109 12 2.25 12H6C6.19891 12 6.38968 11.921 6.53033 11.7803C6.67098 11.6397 6.75 11.4489 6.75 11.25V9.75H8.25V12C8.25 12.5967 8.48705 13.169 8.90901 13.591C9.33097 14.0129 9.90326 14.25 10.5 14.25H11.25V15.75C11.25 15.9489 11.329 16.1397 11.4697 16.2803C11.6103 16.421 11.8011 16.5 12 16.5H15.75C15.9489 16.5 16.1397 16.421 16.2803 16.2803C16.421 16.1397 16.5 15.9489 16.5 15.75V11.25C16.5 11.0511 16.421 10.8603 16.2803 10.7197C16.1397 10.579 15.9489 10.5 15.75 10.5H12C11.8011 10.5 11.6103 10.579 11.4697 10.7197C11.329 10.8603 11.25 11.0511 11.25 11.25V12.75H10.5C10.3011 12.75 10.1103 12.671 9.96967 12.5303C9.82902 12.3897 9.75 12.1989 9.75 12V6C9.75 5.80109 9.82902 5.61032 9.96967 5.46967C10.1103 5.32902 10.3011 5.25 10.5 5.25H11.25V6.75C11.25 6.94891 11.329 7.13968 11.4697 7.28033C11.6103 7.42098 11.8011 7.5 12 7.5H15.75C15.9489 7.5 16.1397 7.42098 16.2803 7.28033C16.421 7.13968 16.5 6.94891 16.5 6.75V2.25C16.5 2.05109 16.421 1.86032 16.2803 1.71967C16.1397 1.57902 15.9489 1.5 15.75 1.5H12C11.8011 1.5 11.6103 1.57902 11.4697 1.71967C11.329 1.86032 11.25 2.05109 11.25 2.25V2.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+const TRASH_SVG = `<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M11.25 3.75V2.25H6.75V3.75H2.25V5.25H15.75V3.75H11.25ZM5.25 7.5H12.75V15H5.25V7.5ZM3.75 15C3.75 15.3978 3.90804 15.7794 4.18934 16.0607C4.47064 16.342 4.85218 16.5 5.25 16.5H12.75C13.1478 16.5 13.5294 16.342 13.8107 16.0607C14.092 15.7794 14.25 15.3978 14.25 15V6H3.75V15ZM6.75 13.5H8.25V9H6.75V13.5ZM9.75 13.5H11.25V9H9.75V13.5Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+const LOCK_SVG = `<svg class="ico lock-ico" width="13" height="13" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M6.75 5.25C6.75 4.0155 7.7655 3 9 3C10.2345 3 11.25 4.0155 11.25 5.25V8.25H6.75V5.25ZM12.75 8.25V5.25C12.75 3.19275 11.0573 1.5 9 1.5C6.94275 1.5 5.25 3.19275 5.25 5.25V8.25C4.42725 8.25 3.75 8.92725 3.75 9.75V15C3.75 15.8228 4.42725 16.5 5.25 16.5H12.75C13.5728 16.5 14.25 15.8228 14.25 15V9.75C14.25 8.92725 13.5728 8.25 12.75 8.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`;
+function treeLabel(name, priv){ return `${priv?LOCK_SVG:''}<span>${name}</span>`; }
+function baseTreeLabel(p){ return treeLabel('FamilySearch Family Tree', p.type==='private'); }
+const TAG_SVG = `<svg class="ico" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H15.5V8.5L8.75 15.25 2.75 9.25 9.5 2.5Z"/><circle cx="12.5" cy="5.5" r="1"/></svg>`;
+
+/* ---------------- memory viewer (thin: Tagged tab only) ---------------- */
+function findMemory(id){
+  let m = generalMemories.find(x=>x.id===id);
+  if(m) return m;
+  for(const p of people){ m = p.memories.find(x=>x.id===id); if(m) return m; }
+  return null;
+}
+function openViewer(id){
+  state.viewer = { memId:id, openPersonId:null, editingName:false, tipDismissed:false };
+  renderAll();
+}
+function closeViewer(){ state.viewer = null; renderAll(); }
+function viewerOpenPerson(id){ state.viewer.openPersonId = id; state.viewer.editingName = false; renderAll(); }
+function viewerBackToList(){ state.viewer.openPersonId = null; state.viewer.editingName = false; renderAll(); }
+function viewerTaggedPeople(){
+  const m = findMemory(state.viewer.memId);
+  return people.filter(p=>p.memories.some(x=>x.title===m.title));
+}
+function viewerStartEdit(){ state.viewer.editingName = true; state.viewer.draft = undefined; renderAll(); const i=document.getElementById('vTagName'); if(i){i.focus();i.select();} }
+function viewerSaveName(){
+  const i=document.getElementById('vTagName');
+  if(i && i.value.trim()) getPerson(state.viewer.openPersonId).name = i.value.trim();
+  state.viewer.editingName=false; state.viewer.draft=undefined; renderAll();
+}
+function viewerCancelEdit(){ state.viewer.editingName=false; state.viewer.draft=undefined; renderAll(); }
+function viewerDeleteTag(id){
+  state.modal = { type:'confirm-viewer-tag', personId:id };
+  renderAll();
+}
+function confirmViewerDeleteTag(){
+  const p = getPerson(state.modal.personId);
+  const mem = findMemory(state.viewer.memId);
+  const title = mem.title;
+  p.memories = p.memories.filter(x=>x.title!==title);
+  state.modal = null;
+  state.viewer.openPersonId = null; state.viewer.editingName = false; state.viewer.draft = undefined;
+  let msg = `Deleted ${p.name}'s tag from this memory. The memory stays in your gallery.`;
+  if(p.memories.length===0){
+    people = people.filter(x=>x.id!==p.id);
+    if(state.personId===p.id){ state.personId=null; state.sidebar='people'; }
+    msg = `Deleted ${p.name}'s tag from this memory. ${p.name} no longer appears on your People page.`;
+  }
+  if(!findMemory(state.viewer.memId)) state.viewer = null;
+  showToast(msg);
+  renderAll();
+}
+function viewerAttach(id){
+  const p = getPerson(id);
+  if(p.type==='unattached'){ state.modal={type:'attach-intro', personId:id}; renderAll(); }
+  else stub('View in Tree');
+}
+const ICON_PATHS = {
+  back:'M16.5 8.25H4.6275L10.0725 2.8L9 1.75L1.5 9.25L9 16.75L10.0725 15.7L4.6275 10.25H16.5V8.25Z',
+};
+const V_TAB_ICONS = {
+  info: `<svg class="v-tab-svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7.25"/><circle cx="9" cy="5.6" r=".6" fill="currentColor"/><path d="M9 8v5M7.6 8h1.4M7.6 13h2.8"/></svg>`,
+  tagged: `<svg class="v-tab-svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5.75" r="3"/><path d="M3.25 15.75c0-3.2 2.5-5 5.75-5s5.75 1.8 5.75 5"/></svg>`,
+  topics: `<svg class="v-tab-svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.25H15.75V8.4L8.9 15.25a1 1 0 0 1-1.4 0L2.75 10.5a1 1 0 0 1 0-1.4L9.6 2.25Z"/><circle cx="12.5" cy="5.5" r="1" fill="currentColor" stroke="none"/></svg>`,
+  comments: `<svg class="v-tab-svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.25 3h11.5c.55 0 1 .45 1 1v7.5c0 .55-.45 1-1 1H7.5L4.25 15.75V12.5h-1c-.55 0-1-.45-1-1V4c0-.55.45-1 1-1Z"/></svg>`,
+  albums: `<svg class="v-tab-svg" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 3H7.5L9 4.5H15C15.3978 4.5 15.7794 4.65804 16.0607 4.93934C16.342 5.22064 16.5 5.60218 16.5 6V13.5C16.5 13.8978 16.342 14.2794 16.0607 14.5607C15.7794 14.842 15.3978 15 15 15H3C2.60218 15 2.22064 14.842 1.93934 14.5607C1.65804 14.2794 1.5 13.8978 1.5 13.5V4.5C1.5 4.10218 1.65804 3.72064 1.93934 3.43934C2.22064 3.15804 2.60218 3 3 3V3ZM8.3775 6L6.8775 4.5H3V13.5H15V6H8.3775Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`
+};
+function vTab(label, key){
+  const active = key==='tagged';
+  const icon = V_TAB_ICONS[key] || '<span class="v-tab-ic"></span>';
+  return `<div class="v-tab ${active?'active':''}" ${active?'':`data-stub="${label}"`}>${icon}<span>${label}</span></div>`;
+}
+function renderViewerPanel(){
+  const v = state.viewer;
+  if(v.openPersonId){
+    const p = getPerson(v.openPersonId);
+    return `
+      <div class="v-detail-head"><span class="v-back" onclick="viewerGuard(viewerBackToList)">←</span><span class="v-detail-title">${p.name}</span></div>
+      <div class="v-block">
+        <div class="v-label">Tag Name</div>
+        ${v.editingName
+          ? `<div class="tag-name-field"><input id="vTagName" value="${escAttr(v.draft!==undefined?v.draft:p.name)}" oninput="state.viewer.draft=this.value" onkeydown="if(event.key==='Enter')viewerSaveName();if(event.key==='Escape')viewerCancelEdit();">
+               <button class="icon-btn" onclick="viewerSaveName()" title="Save">✓</button>
+               <button class="icon-btn" onclick="viewerCancelEdit()" title="Cancel">✕</button></div>`
+          : `<div class="v-name-row"><span>"${p.name}"</span><button class="icon-btn" onclick="viewerStartEdit()" title="Edit tag name">${PENCIL_SVG}</button></div>`}
+      </div>
+      <hr class="v-hr">
+      <div class="v-block">
+        <div class="v-label">Appears in These Trees</div>
+        ${p.attachedTrees.length===0
+          ? `<div class="sugg-sub" style="padding:8px 0 4px;">This tag isn't attached to any person or tree.</div>`
+          : p.attachedTrees.map(t=>`
+          <div class="attached-tree-row">
+            <div class="sugg-avatar" style="border-radius:50%;"></div>
+            <div class="info"><div class="sugg-name">${t.name||p.name}</div><div class="sugg-sub">${t.years} · ${t.pid}</div><div class="group-pill">${treeLabel(t.tree, false)}</div></div>
+            <button class="unlink-btn" onclick="pressThenRun(this, ()=>detachOneTree('${t.pid}', ${p.id}))">${DETACH_SVG} Detach</button>
+          </div>`).join('')}
+      </div>
+      <div class="v-block">
+        <div class="v-label">Tagged By</div>
+        <div class="v-by"><span class="avatar-chip">J</span> Jamie Lewis</div>
+      </div>
+      <div class="v-actions">
+        ${p.type==='unattached' ? `<div class="v-act" onclick="viewerAttach(${p.id})">${TREE_SVG} Attach to Tree</div>` : ''}
+        <div class="v-act danger" onclick="viewerDeleteTag(${p.id})">${TRASH_SVG} Delete Tag</div>
+      </div>`;
+  }
+  const list = viewerTaggedPeople();
+  return `
+    <div class="v-h2">Tagged People</div>
+    ${v.tipDismissed ? '' : `<div class="v-tip"><span class="v-tip-ic">i</span><span class="v-tip-text">Click a face to tag a person.</span><span class="v-tip-x" onclick="state.viewer.tipDismissed=true;renderAll()">✕</span></div>`}
+    ${list.length===0 ? `<div class="sugg-sub" style="padding:16px 0;">No people tagged in this memory yet.</div>` :
+      list.map(p=>{ const n=p.attachedTrees.length; return `
+      <div class="v-person" onclick="viewerOpenPerson(${p.id})">
+        <div class="v-person-av">${initials(p.name)}</div>
+        <div class="v-person-meta"><div class="v-person-name">${p.name}</div><div class="v-person-yrs">${p.type==='unattached' ? `<a class="v-attach-link" onclick="event.stopPropagation();viewerAttach(${p.id})">Attach to Tree</a>` : (p.years||'')}</div></div>
+        <span class="v-chev" title="Tag settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:block"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span>
+      </div>`; }).join('')}`;
+}
+function renderViewer(){
+  const root = document.getElementById('viewer-root');
+  if(!state.viewer){ root.innerHTML=''; document.body.style.overflow=''; return; }
+  document.body.style.overflow='hidden';
+  const m = findMemory(state.viewer.memId);
+  root.innerHTML = `
+    <div class="viewer">
+      <div class="v-top">
+        <span class="v-top-back" onclick="viewerGuard(closeViewer)">←</span>
+        <span class="v-top-title">${m.title}</span>
+        <span class="v-top-right">
+          <span data-stub="Previous memory">‹</span><span data-stub="Next memory">›</span><span data-stub="Share">Share</span><span data-stub="More">⋮</span>
+        </span>
+      </div>
+      <div class="v-body">
+        <div class="v-stage">
+          <div class="v-stage-tools"><span data-stub="Fullscreen">⛶</span><span data-stub="Adjust">Adjust</span><span data-stub="Zoom out">−</span><span data-stub="Zoom in">+</span></div>
+          <div class="v-image wf-ph" data-stub="Tagging faces" style="cursor:pointer"></div>
+        </div>
+        <div class="v-panel">
+          <div class="v-tabs">${vTab('Info','info')}${vTab('Tagged','tagged')}${vTab('Topics','topics')}${vTab('Albums','albums')}${vTab('Comments','comments')}</div>
+          <div class="v-panel-body">${renderViewerPanel()}</div>
+        </div>
+      </div>
+    </div>`;
+  if(state.viewer.editingName){ const i=document.getElementById('vTagName'); if(i){i.focus();i.select();} }
+}
+
+/* ---------------- main render ---------------- */
+function renderMain(){
+  const el = document.getElementById('main');
+  if(state.sidebar==='gallery'){
+    el.innerHTML = renderGalleryView();
+  } else if(state.personId){
+    el.innerHTML = renderPersonPage();
+  } else {
+    el.innerHTML = renderPeopleGrid();
+  }
+}
+
+function renderAll(){
+  renderTabs();
+  renderViewer();
+  document.getElementById('sidebar').style.display = state.sidebar==='people' ? 'none' : '';
+  renderSidebar();
+  renderMain();
+  document.getElementById('modal-root').innerHTML = renderModal();
+  if(state.modal && state.modal.type==='tag-details' && state.modal.editingName){
+    const inp = document.getElementById('tagNameInput');
+    if(inp){ inp.focus(); inp.select(); }
+  }
+}
+
+document.addEventListener('click', e=>{ const t=e.target.closest&&e.target.closest('[data-stub]'); if(t) stub(t.dataset.stub); });
+document.addEventListener('click', e=>{ if(state.sortOpen && !(e.target.closest&&e.target.closest('.sort-btn'))){ state.sortOpen=false; renderMain(); } }, true);
+document.addEventListener('click', ()=>{ if(state.actionsOpen){ state.actionsOpen=false; renderMain(); document.getElementById('modal-root').innerHTML=renderModal(); } }, true);
+
+renderAll();
+</script>
+</body>
+</html>
